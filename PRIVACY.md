@@ -30,8 +30,8 @@ session relationships for subagents, timestamps, and identifiers and kinds
 of pending permission, question, or form requests.
 
 OpenBar does not parse transcripts, message bodies, prompts, or permission
-payloads. It never reads, stores, or logs OpenCode credential files or
-service tokens.
+payloads. It does not read credential files itself, and it never stores or
+logs OpenCode service tokens.
 
 ## How OpenBar communicates
 
@@ -51,7 +51,8 @@ purposes. Review OpenCode's documentation for how it handles your data.
 
 ## Marking a session read
 
-The only write OpenBar ever makes is the user-initiated mark-read action:
+The only write OpenBar ever makes to OpenCode is the user-initiated
+mark-read action:
 when *you* choose to mark a single completion, or all discovered unread
 completions, as read, OpenBar sends the `session.view` watermark for that
 session (identified by its session id and the completion time you saw) to
