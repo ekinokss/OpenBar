@@ -26,14 +26,10 @@ Repository: <https://github.com/ekinokss/OpenBar>
 
 ## Screenshots
 
-All screenshots use deterministic Mock data (no real sessions):
-
-| | |
-|---|---|
-| ![Active sessions](docs/screenshots/mock/flyout-active-dark.png) | ![Root with subagents](docs/screenshots/mock/flyout-subagents-dark.png) |
-| ![Permission waiting](docs/screenshots/mock/flyout-permission-dark.png) | ![Question waiting](docs/screenshots/mock/flyout-question-dark.png) |
-| ![Unverified-only](docs/screenshots/mock/flyout-unverified-dark.png) | ![Mixed confirmed and unverified](docs/screenshots/mock/flyout-mixed-dark.png) |
-| ![Unread completion](docs/screenshots/mock/flyout-unread-dark.png) | ![Light theme](docs/screenshots/mock/flyout-active-light.png) |
+Screenshots are being recaptured for the OpenBar rebrand (0.2.0.0) and will
+be restored in a follow-up. The flyout, settings, and preview UI carry over
+the accepted minimalist design; see [docs/DESIGN.md](docs/DESIGN.md). All
+product screenshots use deterministic Mock data (no real sessions).
 
 ## Features
 
