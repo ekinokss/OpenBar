@@ -88,7 +88,7 @@ function New-PendingSession {
 
     $permissionBody = @{
         action = 'bash'
-        resources = @("echo agentpulse-bench-$Index")
+        resources = @("echo openbar-bench-$Index")
     } | ConvertTo-Json -Compress -Depth 10
     $permission = opencode api POST "/api/session/$($session.id)/permission" --data $permissionBody 2>&1 | Out-String
 

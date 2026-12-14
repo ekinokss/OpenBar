@@ -25,12 +25,12 @@ WidBar host
 
 ## Data flow
 
-1. WidBar creates one `AgentPulsePlugin` per placed copy and calls `InitializeAsync`.
+1. WidBar creates one `OpenBarPlugin` per placed copy and calls `InitializeAsync`.
 2. The plugin reads that copy's JSON settings and acquires a reference-counted lease on the shared cache-warmed CLI transport.
 3. The provider performs an initial read-only refresh through the official background service, then polls at the configured interval. Active and permission/form state comes from the background service process, where it lives.
 4. The first request is a serialized warm-up; later requests use a bounded process gate (default four) and a stable, warm `BUN_TMPDIR` cache. The first refresh includes a bounded recovery scan of older sessions.
 5. A snapshot is published to the plugin on a background thread.
-6. The plugin marshals to the WinUI dispatcher and calls the pure `AgentPulseStateBuilder`.
+6. The plugin marshals to the WinUI dispatcher and calls the pure `OpenBarStateBuilder`.
 7. The preview updates; the flyout updates only while visible.
 8. `DisposeAsync` detaches events, cancels the lifetime token, releases the transport lease and disposes the provider. The warm cache is retained for the next widget start; stale cache files are pruned by age/size.
 
@@ -48,7 +48,7 @@ WidBar host
 
 `AgentSnapshot` adds connection state, observation time, last successful update, source, a redacted detail, and `AgentSnapshotCoverage`. Coverage records the session scope, whether the cursor enumeration completed, the page window, whether live status and attention were available, the attention directories, and whether active sessions were recovered outside the window.
 
-`AgentPulseStateBuilder` applies per-instance settings:
+`OpenBarStateBuilder` applies per-instance settings:
 
 - hides archived sessions
 - applies the project filter to name or path
@@ -72,7 +72,7 @@ WidBar host
 
 ## Multi-instance behavior
 
-Each copy has its own `AgentPulseSettings` JSON, view objects and filters. Copies with compatible provider settings share one process-wide `AgentPulseHub` and one `OpenCodeCliTransportRegistry` entry, so polling, notification tracking, the serialized warm-up and the bounded process gate run once. Copies with different CLI paths get separate transports. Separate widget processes share the same warm cache directory but have independent process gates; cache files are content-addressed and pruning skips locked files.
+Each copy has its own `OpenBarSettings` JSON, view objects and filters. Copies with compatible provider settings share one process-wide `OpenBarHub` and one `OpenCodeCliTransportRegistry` entry, so polling, notification tracking, the serialized warm-up and the bounded process gate run once. Copies with different CLI paths get separate transports. Separate widget processes share the same warm cache directory but have independent process gates; cache files are content-addressed and pruning skips locked files.
 
 The default interval is 30 seconds. The provider pauses when no surface is visible.
 

@@ -55,6 +55,8 @@ $plugin = Get-Content $pluginPath -Raw | ConvertFrom-Json
 Check ($properties['WidBarPluginId'] -eq 'com.ekin.agentpulse') 'project plugin id is com.ekin.agentpulse'
 Check ($properties['WidBarPluginName'] -eq 'OpenBar') 'project display name is OpenBar'
 Check ($properties['WidBarPluginVersion'] -eq $ExpectedPluginVersion) "project plugin version is $ExpectedPluginVersion"
+$pluginCode = Get-Content (Join-Path $root 'src\OpenBar.Widget\OpenBarPlugin.cs') -Raw
+Check ($pluginCode -match ('override string Version => "' + [regex]::Escape($ExpectedPluginVersion) + '"')) "plugin code version override is $ExpectedPluginVersion"
 Check ($properties['WidBarPluginMinHostVersion'] -eq '1.0.0') 'minimum host version is 1.0.0 (WidBar host assembly version)'
 Check ($properties['WidBarPluginCategory'] -eq 'Developer') 'catalog category is Developer'
 Check ($properties['WidBarPluginConfigurable'] -eq 'true') 'widget is marked configurable'

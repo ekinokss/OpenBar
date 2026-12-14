@@ -34,7 +34,7 @@ if (-not $makeappx) {
     throw 'makeappx.exe was not found in the Windows SDK.'
 }
 
-$unpack = Join-Path $env:TEMP ("agentpulse-package-inspect-" + [guid]::NewGuid().ToString('N'))
+$unpack = Join-Path $env:TEMP ("openbar-package-inspect-" + [guid]::NewGuid().ToString('N'))
 try {
     & $makeappx unpack /p $PackagePath /d $unpack /o | Out-Null
     if ($LASTEXITCODE -ne 0) {
