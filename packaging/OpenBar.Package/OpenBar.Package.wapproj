@@ -39,10 +39,16 @@
     <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
     <EntryPointProjectUniqueName>..\..\src\OpenBar.Widget\OpenBar.Widget.csproj</EntryPointProjectUniqueName>
     <AppxBundlePlatforms>x64|arm64</AppxBundlePlatforms>
+    <!-- Store builds (scripts/build-store-package.ps1) pass
+         -p:StoreManifestPath=<path to a generated copy under obj\store\>
+         carrying the reserved Store identity. The default keeps the
+         canonical contributor (sideload) manifest, which stays untouched
+         on disk in both modes. -->
+    <StoreManifestPath Condition="'$(StoreManifestPath)' == ''">Package.appxmanifest</StoreManifestPath>
   </PropertyGroup>
 
   <ItemGroup>
-    <AppxManifest Include="Package.appxmanifest">
+    <AppxManifest Include="$(StoreManifestPath)">
       <SubType>Designer</SubType>
     </AppxManifest>
   </ItemGroup>
