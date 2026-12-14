@@ -5,8 +5,9 @@
 Please report security issues privately through GitHub's **private
 vulnerability reporting** ("Report a vulnerability" under the repository's
 Security tab) instead of opening a public issue. If private reporting is not
-available to you, open a public issue that contains no exploit details and
-ask for a private channel.
+available to you, open a public issue titled "Security: request for a
+private channel" that contains no exploit details or reproduction steps,
+and ask for a private channel.
 
 Include, if you can: affected version/commit, component (widget, core,
 packaging, docs), a minimal reproduction, and the impact you observed.
@@ -33,8 +34,9 @@ report them privately.
 
 ## Supported versions
 
-Security fixes are applied to the latest tagged source release / the default
-branch. Older prerelease builds are not separately maintained.
+Security fixes are applied to the default branch (`main`) and to any
+tagged source snapshot published in this repository. Older prerelease
+builds are not separately maintained.
 
 ## Signing
 

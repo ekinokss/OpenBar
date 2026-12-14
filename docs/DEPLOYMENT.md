@@ -3,7 +3,9 @@
 This document is the single current procedure for producing and installing
 an Agent Pulse MSIX from source. It applies to maintainers and to
 contributors sideloading a personal build. Agent Pulse is not distributed
-through the Microsoft Store; there is no Store identity today.
+through the Microsoft Store and no downloadable binary is published in this
+repository; a Store release is planned but not currently available, and
+there is no Store identity today.
 
 ## Package identity (read first)
 

@@ -15,11 +15,12 @@ OpenCode configuration.
 > Agent Pulse for OpenCode — a WidBar taskbar widget. Not affiliated with or
 > endorsed by OpenCode or WidBar.
 
-> **Status:** Source publication and a Microsoft Store release are pending.
-> There are no public signed binaries yet. Build from source and sign the
-> package locally with your own certificate if you want to install it (see
-> [Installation](#installation)). This source snapshot is package version
-> `0.1.8.1` (WidBar plugin version `0.1.8`).
+> **Status:** The source code is publicly available in this repository.
+> There is no downloadable binary release yet, and no Microsoft Store
+> release is currently available (a Store release is planned). Build from
+> source and sign the package locally with your own certificate if you
+> want to install it (see [Installation](#installation)). This source
+> snapshot is package version `0.1.8.1` (WidBar plugin version `0.1.8`).
 
 Repository: <https://github.com/ekinokss/OpenBar>
 
@@ -212,9 +213,11 @@ Settings are stored per taskbar instance by WidBar:
   service, which is why the CLI transport is required. There is no SSE
   consumption. The experimental private `serve --stdio` transport is a
   diagnostic/benchmark mode only, not a supported live mode.
-- **Availability** — source publication and a Microsoft Store release are
-  pending; there are no public signed binaries yet. Contributor and personal
-  builds use the documented unsigned or personal-signing procedure.
+- **Availability** — the source is publicly available in this
+  repository; there is no downloadable binary release yet and no
+  Microsoft Store release is currently available (a Store release is
+  planned). Contributor and personal builds use the documented unsigned
+  or personal-signing procedure.
 - **Accessibility limits** — light and dark themes are the tested paths.
   Windows high-contrast themes are not yet fully verified, and the custom
   status colors do not yet adapt to every high-contrast palette. Names and
@@ -257,7 +260,8 @@ script, and conventions.
 
 Contributions are welcome — build/test instructions, conventions, and the
 pull-request checklist are in [CONTRIBUTING.md](CONTRIBUTING.md). Please
-report vulnerabilities privately per the [security policy](SECURITY.md).
+report vulnerabilities per the [security policy](SECURITY.md) — never
+include exploit details in a public issue.
 Screenshots must use Mock data only.
 
 ## License
@@ -266,7 +270,8 @@ Project-authored code is released under the MIT License — see
 [LICENSE](LICENSE). Third-party components carry their own licenses (WidBar
 template and SDK, Microsoft Windows App Runtime, WebView2, .NET runtime);
 see [ThirdPartyNotices.md](ThirdPartyNotices.md) for the full list.
-Built packages carry `LICENSE`, `ThirdPartyNotices.md`, and the dependency
+Built packages carry `LICENSE.txt` (the repository `LICENSE`),
+`ThirdPartyNotices.md`, and the dependency
 license texts inside the MSIX. Agent Pulse is an independent project and is
 not affiliated with or endorsed by OpenCode, WidBar, or Microsoft.
 
