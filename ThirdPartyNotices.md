@@ -112,8 +112,9 @@ files, the WindowsAppSDK `NOTICE.txt`, and the Windows ML
 `ThirdPartyNotices.txt`), copied verbatim from the packages listed in the
 build (Microsoft.WindowsAppSDK 2.6.4,
 Microsoft.Windows.AI.MachineLearning 2.4.89); the nuget.org copies are the
-provenance origin. Binary packages also carry this project's own `LICENSE`
-and a separate binary terms document; the project MIT license applies to
+provenance origin. Binary packages also carry this project's own `LICENSE`;
+a separate binary terms document is not yet included (its adoption is
+pending maintainer approval). The project MIT license applies to
 project-authored source code and does not relicense Microsoft components.
 
 ## Microsoft.Web.WebView2 1.0.3719.77
