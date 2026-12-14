@@ -1,0 +1,49 @@
+# Build output
+bin/
+obj/
+AppPackages/
+BundleArtifacts/
+artifacts/
+TestResults/
+*.msix
+*.msixbundle
+*.msixupload
+*.appx
+*.appxbundle
+*.appxupload
+*.cer
+*.pfx
+*.p7b
+
+# IDE and user state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.dmp
+*.etl
+*.nupkg
+*.snupkg
+
+# Local secrets
+secrets/
+*.secret
+*.p12
+.env
+.env.*
+!.env.example
+
+# Generated brand exports (tools/brand)
+assets/brand/exports/
+
+# Coverage output
+coverage/

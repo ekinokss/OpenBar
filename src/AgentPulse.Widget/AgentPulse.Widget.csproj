@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <RootNamespace>AgentPulse.Widget</RootNamespace>
+    <AssemblyName>AgentPulse.Widget</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <WidBarPluginId>com.ekin.agentpulse</WidBarPluginId>
+    <WidBarPluginName>Agent Pulse</WidBarPluginName>
+    <WidBarPluginDescription>OpenCode session and subagent activity on the taskbar.</WidBarPluginDescription>
+    <WidBarPluginCategory>Developer</WidBarPluginCategory>
+    <WidBarPluginVersion>0.1.8</WidBarPluginVersion>
+    <WidBarPluginPreviewWidth>136</WidBarPluginPreviewWidth>
+    <WidBarPluginConfigurable>true</WidBarPluginConfigurable>
+    <WidBarPluginMinHostVersion>1.0.0</WidBarPluginMinHostVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.4" />
+    <PackageReference Include="WidBar.SDK" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AgentPulse.Core\AgentPulse.Core.csproj" />
+  </ItemGroup>
+
+</Project>

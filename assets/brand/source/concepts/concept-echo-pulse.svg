@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Concept 2 — echo pulse (parent spike + child spike)</title>
+  <polyline points="26,134 74,134 100,66 128,186 152,134 176,134 192,98 208,162 220,134" fill="none" stroke="#0F1B2D" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="226" cy="134" r="18" fill="#006FB8"/>
+</svg>

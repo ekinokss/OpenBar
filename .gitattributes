@@ -1,0 +1,11 @@
+# Binary assets must never be line-ending converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.msix binary
+*.dll binary
+*.exe binary
+
+# PowerShell scripts in this repo use CRLF.
+*.ps1 text eol=crlf

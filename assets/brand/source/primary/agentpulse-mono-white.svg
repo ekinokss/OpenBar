@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Agent Pulse primary mark</title>
+  
+  <polyline points="26,128 74,128 100,72 128,180 150,128 172,128 188,162 224,162" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="224" cy="162" r="17" fill="#FFFFFF"/>
+</svg>
