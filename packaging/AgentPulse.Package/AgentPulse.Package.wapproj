@@ -57,7 +57,8 @@
       <Link>LICENSE.txt</Link>
     </Content>
     <Content Include="..\..\THIRD-PARTY-NOTICES.md">
-      <Link>THIRD-PARTY-NOTICES.md</Link>
+      <!-- Link name avoids hyphen-qualifier PRI249 resolution warnings. -->
+      <Link>ThirdPartyNotices.md</Link>
     </Content>
     <Content Include="Notices\Microsoft.WindowsAppSDK.license.txt">
       <Link>Notices\Microsoft.WindowsAppSDK.license.txt</Link>
