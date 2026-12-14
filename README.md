@@ -265,8 +265,8 @@ Screenshots must use Mock data only.
 Project-authored code is released under the MIT License — see
 [LICENSE](LICENSE). Third-party components carry their own licenses (WidBar
 template and SDK, Microsoft Windows App Runtime, WebView2, .NET runtime);
-see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the full list.
-Built packages carry `LICENSE`, `THIRD-PARTY-NOTICES.md`, and the dependency
+see [ThirdPartyNotices.md](ThirdPartyNotices.md) for the full list.
+Built packages carry `LICENSE`, `ThirdPartyNotices.md`, and the dependency
 license texts inside the MSIX. Agent Pulse is an independent project and is
 not affiliated with or endorsed by OpenCode, WidBar, or Microsoft.
 
@@ -278,4 +278,4 @@ not affiliated with or endorsed by OpenCode, WidBar, or Microsoft.
   [OpenCode integration](docs/OPENCODE-INTEGRATION.md) ·
   [Testing](docs/TESTING.md) ·
   [Deployment](docs/DEPLOYMENT.md)
-- [Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+- [Changelog](CHANGELOG.md) · [Third-party notices](ThirdPartyNotices.md)
