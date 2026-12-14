@@ -33,8 +33,8 @@ in-place upgrade from Agent Pulse 0.1.8.1:
 | | |
 |---|---|
 | ![Active sessions](docs/screenshots/mock/flyout-active-dark.png) | ![Root with subagents](docs/screenshots/mock/flyout-subagents-dark.png) |
-| ![Question waiting](docs/screenshots/mock/flyout-question-dark.png) | ![Permission waiting](docs/screenshots/mock/flyout-permission-dark.png) |
-| ![Unread completion](docs/screenshots/mock/flyout-unread-dark.png) | ![Light theme](docs/screenshots/mock/flyout-active-light.png) |
+| ![Question waiting](docs/screenshots/mock/flyout-question-dark.png) | ![Permission waiting (stale feed)](docs/screenshots/mock/flyout-permission-dark.png) |
+| ![Finished sessions](docs/screenshots/mock/flyout-unread-dark.png) | ![Light theme](docs/screenshots/mock/flyout-active-light.png) |
 
 The earlier unverified-only and mixed confirmed+unverified captures are not
 restored: the Mock provider marks all of its attention as verified by
