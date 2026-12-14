@@ -21,24 +21,24 @@ function Invoke-Step {
 }
 
 Invoke-Step 'Restore solution' {
-    dotnet restore (Join-Path $root 'AgentPulse.sln') --nologo
+    dotnet restore (Join-Path $root 'OpenBar.sln') --nologo
 }
 
-Invoke-Step 'Build AgentPulse.Core' {
-    dotnet build (Join-Path $root 'src\AgentPulse.Core\AgentPulse.Core.csproj') -c $Configuration --no-restore --nologo
+Invoke-Step 'Build OpenBar.Core' {
+    dotnet build (Join-Path $root 'src\OpenBar.Core\OpenBar.Core.csproj') -c $Configuration --no-restore --nologo
 }
 
 Invoke-Step 'Build tests' {
-    dotnet build (Join-Path $root 'tests\AgentPulse.Core.Tests\AgentPulse.Core.Tests.csproj') -c $Configuration --no-restore --nologo
+    dotnet build (Join-Path $root 'tests\OpenBar.Core.Tests\OpenBar.Core.Tests.csproj') -c $Configuration --no-restore --nologo
 }
 
 Invoke-Step 'Build WinUI widget' {
-    dotnet build (Join-Path $root 'src\AgentPulse.Widget\AgentPulse.Widget.csproj') -c $Configuration -p:Platform=x64 --no-restore --nologo
+    dotnet build (Join-Path $root 'src\OpenBar.Widget\OpenBar.Widget.csproj') -c $Configuration -p:Platform=x64 --no-restore --nologo
 }
 
 if (-not $SkipTests) {
     Invoke-Step 'Run tests' {
-        dotnet test (Join-Path $root 'tests\AgentPulse.Core.Tests\AgentPulse.Core.Tests.csproj') -c $Configuration --no-build --nologo --logger 'console;verbosity=minimal'
+        dotnet test (Join-Path $root 'tests\OpenBar.Core.Tests\OpenBar.Core.Tests.csproj') -c $Configuration --no-build --nologo --logger 'console;verbosity=minimal'
     }
 }
 
@@ -74,7 +74,7 @@ if ($TryPackage) {
         Write-Warning 'See docs/DEPLOYMENT.md. No package was produced.'
     }
     else {
-        $wapproj = Join-Path $root 'packaging\AgentPulse.Package\AgentPulse.Package.wapproj'
+        $wapproj = Join-Path $root 'packaging\OpenBar.Package\OpenBar.Package.wapproj'
         Invoke-Step 'Restore package project' {
             & $msbuild $wapproj -t:Restore -p:Configuration=$Configuration -p:Platform=x64 -nologo -v:minimal
         }

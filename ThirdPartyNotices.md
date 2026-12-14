@@ -1,6 +1,6 @@
 # Third-party notices
 
-Agent Pulse is an independent project. It is not affiliated with or endorsed
+OpenBar is an independent project. It is not affiliated with or endorsed
 by WidBar, Microsoft, or OpenCode. Components below are governed by their
 own licenses; this file collects the required notices for source and binary
 distribution.
@@ -16,7 +16,7 @@ widget template:
 
 The template's project files, packaging layout, `App.xaml`, `Program.cs`,
 `app.manifest`, publish profiles, and csproj plugin pattern were adapted for
-Agent Pulse. (The template's placeholder tile artwork has since been fully
+OpenBar. (The template's placeholder tile artwork has since been fully
 replaced by project-generated brand assets; see `docs/IDENTITY.md`.) The MIT
 notice follows.
 
@@ -99,7 +99,7 @@ under their own licenses.
 The upstream Windows App SDK *source* is MIT-licensed
 (https://github.com/microsoft/windowsappsdk); that upstream license does not
 replace the packaged binary terms. Microsoft and its suppliers retain all
-rights in their components; nothing in Agent Pulse's own license relicenses
+rights in their components; nothing in OpenBar's own license relicenses
 Microsoft code, and no trademarks may be used to suggest Microsoft
 endorsement.
 
@@ -213,10 +213,10 @@ The test project additionally uses xUnit (Apache License 2.0 © .NET
 Foundation), Microsoft.NET.Test.Sdk and related test-platform packages
 (MIT), and Newtonsoft.Json 13.0.1 (MIT, © James Newton-King). These are
 restore-time/development dependencies only and are not included in built
-Agent Pulse packages.
+OpenBar packages.
 
 ## Build tools (not redistributed)
 
 MSBuild, the Windows SDK (including `makeappx.exe` and `signtool.exe`), and
 Microsoft.Windows.SDK.BuildTools are used at build time under their own
-proprietary SDK terms. They are never shipped in Agent Pulse packages.
+proprietary SDK terms. They are never shipped in OpenBar packages.

@@ -4,7 +4,7 @@
 
 ```text
 WidBar host
-  └─ AgentPulse.Widget (WinUI 3, one plugin object per taskbar copy)
+  └─ OpenBar.Widget (WinUI 3, one plugin object per taskbar copy)
        ├─ PreviewView        compact, static taskbar surface
        ├─ FlyoutView         read-only session tree and health
        ├─ SettingsView       per-instance JSON settings
@@ -21,7 +21,7 @@ WidBar host
          └─ opencode serve --stdio (shared private loopback server)
 ```
 
-`AgentPulse.Core` has no Windows UI dependency, so state transitions and presentation rules are testable with plain `dotnet test`. `Core/Presentation` turns the immutable `PulseViewState` into display strings, brush keys, banner content and footer text; the WinUI views remain renderers and map the neutral `BannerSeverity` to `InfoBarSeverity`.
+`OpenBar.Core` has no Windows UI dependency, so state transitions and presentation rules are testable with plain `dotnet test`. `Core/Presentation` turns the immutable `PulseViewState` into display strings, brush keys, banner content and footer text; the WinUI views remain renderers and map the neutral `BannerSeverity` to `InfoBarSeverity`.
 
 ## Data flow
 

@@ -12,7 +12,7 @@
 
 ## Testing
 
-- [ ] `dotnet test tests\AgentPulse.Core.Tests\AgentPulse.Core.Tests.csproj -c Release` passes
+- [ ] `dotnet test tests\OpenBar.Core.Tests\OpenBar.Core.Tests.csproj -c Release` passes
 - [ ] `scripts/verify-package.ps1` passes (after a widget build)
 - [ ] Manual check in WidBar (Mock mode minimum; describe what you ran)
 

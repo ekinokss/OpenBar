@@ -14,7 +14,7 @@ packaging, docs), a minimal reproduction, and the impact you observed.
 
 ## Scope notes for reporters
 
-Agent Pulse is designed around a strict credential boundary:
+OpenBar is designed around a strict credential boundary:
 
 - The default adapter talks to OpenCode only through the official OpenCode
   CLI (`opencode api GET ...`). It never reads the OpenCode service password

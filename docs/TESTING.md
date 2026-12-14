@@ -3,7 +3,7 @@
 ## Automated tests
 
 ```powershell
-dotnet test tests\AgentPulse.Core.Tests\AgentPulse.Core.Tests.csproj -c Debug
+dotnet test tests\OpenBar.Core.Tests\OpenBar.Core.Tests.csproj -c Debug
 ```
 
 The suite covers:
@@ -32,23 +32,23 @@ on every push and pull request.
 ## Build verification
 
 ```powershell
-dotnet build src\AgentPulse.Widget\AgentPulse.Widget.csproj -c Debug -p:Platform=x64
+dotnet build src\OpenBar.Widget\OpenBar.Widget.csproj -c Debug -p:Platform=x64
 ```
 
 The build must complete with 0 warnings and 0 errors on the pinned SDK
 (see `global.json`) with WindowsAppSDK 2.6.4 and WidBar.SDK 2.3.0.
 
-The build generates `src\AgentPulse.Widget\obj\widbar\plugin.json`:
+The build generates `src\OpenBar.Widget\obj\widbar\plugin.json`:
 
 ```json
 {
   "id": "com.ekin.agentpulse",
-  "name": "Agent Pulse",
-  "description": "OpenCode session and subagent activity on the taskbar.",
+  "name": "OpenBar",
+  "description": "OpenCode activity, at a glance.",
   "category": "Developer",
-  "version": "0.1.8",
+  "version": "0.2.0",
   "minHostVersion": "1.0.0",
-  "executable": "AgentPulse.Widget.exe",
+  "executable": "OpenBar.Widget.exe",
   "previewWidth": 136,
   "configurable": true
 }
@@ -57,10 +57,10 @@ The build generates `src\AgentPulse.Widget\obj\widbar\plugin.json`:
 ## Live adapter smoke test
 
 ```powershell
-dotnet run --project tools\AgentPulse.Probe -- --mock --json
-dotnet run --project tools\AgentPulse.Probe -- --live --json
-dotnet run --project tools\AgentPulse.Probe -- --live --persistent --json
-dotnet run --project tools\AgentPulse.Probe -- --live --legacy --bun-temp <scratch-dir>\legacy --json
+dotnet run --project tools\OpenBar.Probe -- --mock --json
+dotnet run --project tools\OpenBar.Probe -- --live --json
+dotnet run --project tools\OpenBar.Probe -- --live --persistent --json
+dotnet run --project tools\OpenBar.Probe -- --live --legacy --bun-temp <scratch-dir>\legacy --json
 ```
 
 `--live` uses the cache-warmed CLI default and prints `transport` diagnostics:

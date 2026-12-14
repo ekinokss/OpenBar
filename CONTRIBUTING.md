@@ -1,6 +1,6 @@
-# Contributing to Agent Pulse
+# Contributing to OpenBar
 
-Thanks for your interest in improving Agent Pulse. This document describes how
+Thanks for your interest in improving OpenBar. This document describes how
 to build, test, and propose changes. For user-facing setup, see
 [README.md](README.md); for packaging details, see
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
@@ -35,12 +35,12 @@ private feed or local cache is required.
 ```powershell
 git clone https://github.com/ekinokss/OpenBar.git
 cd OpenBar
-dotnet restore AgentPulse.sln
-dotnet build AgentPulse.sln -c Release
-dotnet test tests\AgentPulse.Core.Tests\AgentPulse.Core.Tests.csproj -c Release
+dotnet restore OpenBar.sln
+dotnet build OpenBar.sln -c Release
+dotnet test tests\OpenBar.Core.Tests\OpenBar.Core.Tests.csproj -c Release
 ```
 
-`AgentPulse.Core.Tests` is the complete test suite. The whole pipeline also
+`OpenBar.Core.Tests` is the complete test suite. The whole pipeline also
 runs through the helper script (restore, build, test, package-source
 verification, and optionally MSIX packaging):
 
@@ -69,9 +69,12 @@ Notes:
 - Branch from `main`, keep changes focused, and describe the change and how
   you tested it.
 - Run the full test suite and `scripts/verify-package.ps1` before submitting.
-- Preserve the product name **Agent Pulse**, the package identity/publisher,
-  the WidBar plugin id (`com.ekin.agentpulse`), and the settings schema
-  unless the change is explicitly about package identity (see DEPLOYMENT).
+- Preserve the product name **OpenBar** and the compatibility identities:
+  package identity/publisher (`Ekin.AgentPulse.Widget` /
+  `CN=AgentPulse Development`), WidBar plugin id (`com.ekin.agentpulse`),
+  settings schema, and the `%LOCALAPPDATA%\AgentPulse\` runtime-cache
+  directory. Changing those is a breaking identity migration (see
+  DEPLOYMENT), not a rename.
 - Do not change monitoring semantics (permission admission, form authority,
   mark-read behavior) incidentally inside unrelated changes — those behaviors
   are documented in `docs/ARCHITECTURE.md` and `docs/OPENCODE-INTEGRATION.md`

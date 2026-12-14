@@ -1,7 +1,7 @@
-# Agent Pulse identity
+# OpenBar identity
 
-**Agent Pulse for OpenCode — a WidBar taskbar widget.** Agent Pulse is an
-independent OpenCode companion. The artwork contains no OpenCode logo,
+**OpenBar — OpenCode activity, at a glance.** OpenBar is an independent
+OpenCode companion. The artwork contains no OpenCode logo,
 wordmark or endorsement cues.
 
 ## Primary mark: stepped pulse
@@ -54,13 +54,13 @@ amber needs-you (clock), green finished (check), muted idle/unknown (dot).
 ## Variants
 
 - **Plated tiles (default):** ink ground, paper mark, cyan tip — the set in
-  `packaging/AgentPulse.Package/Images/` (50 manifest files).
+  `packaging/OpenBar.Package/Images/` (50 manifest files).
 - **Light tiles:** paper ground, ink mark — alternate set, kept with the
   generator output.
 - **Unplated:** transparent ground; paper mark on dark taskbars, ink mark
   on light taskbars. Never cross-pair.
 - **Monochrome:** single-colour ink/white marks for tray/print contexts.
-- **Lockup:** mark + "Agent Pulse" + tagline (live Segoe UI text in the SVG;
+- **Lockup:** mark + "OpenBar" + tagline (live Segoe UI text in the SVG;
   outline text before print/external use). Not used in manifest assets.
 
 Small-size compensation (plated target sizes only): mark width 64% at 256 px,
@@ -79,10 +79,14 @@ use 88%.
 
 ## Name
 
-Keep **Agent Pulse**, qualified at first mention as *"Agent Pulse for
-OpenCode — a WidBar taskbar widget"*. Renaming would break the installed
-MSIX identity (`Ekin.AgentPulse.Widget`), WidBar plugin keying
-(`com.ekin.agentpulse`), and existing settings for no gain.
+Product name is **OpenBar**, tagline *"OpenCode activity, at a glance."*
+The 0.2.0.0 rename from Agent Pulse is display- and project-level: MSIX
+identity (`Ekin.AgentPulse.Widget`), publisher
+(`CN=AgentPulse Development`), WidBar plugin id (`com.ekin.agentpulse`),
+settings schema, and the `%LOCALAPPDATA%\AgentPulse\` runtime-cache
+directory are compatibility identities deliberately unchanged so upgrades
+preserve WidBar placements and settings. Changing them would be a breaking
+identity migration, not a display rename.
 
 ## Reproduce
 
@@ -97,6 +101,6 @@ python tools\brand\verify_exports.py     # dimensions, alpha, ICO/SVG, contrast
 The generator emits the SVG sources in `assets/brand/source/` and every PNG
 export from the same geometry constants (`PRIMARY_PTS`). Edit the geometry
 there and re-run both scripts; never hand-edit exported PNGs. Copy the
-`primary-tile-dark` set over `packaging/AgentPulse.Package/Images/` and the
+`primary-tile-dark` set over `packaging/OpenBar.Package/Images/` and the
 unplated sets over their `AppIcon.altform-*` files to refresh the package
 artwork, then rebuild the MSIX.

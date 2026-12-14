@@ -1,19 +1,21 @@
 # Deployment
 
 This document is the single current procedure for producing and installing
-an Agent Pulse MSIX from source. It applies to maintainers and to
-contributors sideloading a personal build. Agent Pulse is not distributed
+an OpenBar MSIX from source. It applies to maintainers and to
+contributors sideloading a personal build. OpenBar is not distributed
 through the Microsoft Store and no downloadable binary is published in this
 repository; a Store release is planned but not currently available, and
 there is no Store identity today.
 
 ## Package identity (read first)
 
-The package is defined by `packaging/AgentPulse.Package/Package.appxmanifest`:
+The package is defined by `packaging/OpenBar.Package/Package.appxmanifest`:
 
 - Identity: `Ekin.AgentPulse.Widget`
 - Publisher: `CN=AgentPulse Development`
 - WidBar plugin id: `com.ekin.agentpulse`
+- Display name: `OpenBar` (renamed in 0.2.0.0; display-only — identity,
+  publisher, and plugin id above are unchanged)
 - Capabilities: `runFullTrust` only
 
 The publisher is a **placeholder that must match your signing certificate**.
@@ -46,12 +48,12 @@ To run:
 
 ```powershell
 cd <path-to-clone>
-dotnet restore AgentPulse.sln
-dotnet test tests\AgentPulse.Core.Tests\AgentPulse.Core.Tests.csproj -c Release
-dotnet build src\AgentPulse.Widget\AgentPulse.Widget.csproj -c Release -p:Platform=x64
+dotnet restore OpenBar.sln
+dotnet test tests\OpenBar.Core.Tests\OpenBar.Core.Tests.csproj -c Release
+dotnet build src\OpenBar.Widget\OpenBar.Widget.csproj -c Release -p:Platform=x64
 ```
 
-Building the widget generates `src\AgentPulse.Widget\obj\widbar\plugin.json`,
+Building the widget generates `src\OpenBar.Widget\obj\widbar\plugin.json`,
 which the packaging project links into the package — packaging before a
 widget build will fail or produce a stale package. `scripts/verify-package.ps1`
 checks this ordering prerequisite.
@@ -76,9 +78,9 @@ $msbuild = Join-Path $vsInstall 'MSBuild\Current\Bin\MSBuild.exe'
 if (-not (Test-Path $msbuild)) {  # fallback: classic BuildTools layout
   $msbuild = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe'
 }
-& $msbuild packaging\AgentPulse.Package\AgentPulse.Package.wapproj -t:Restore `
+& $msbuild packaging\OpenBar.Package\OpenBar.Package.wapproj -t:Restore `
   -p:Configuration=Release -p:Platform=x64 -p:AppxPackageSigningEnabled=false
-& $msbuild packaging\AgentPulse.Package\AgentPulse.Package.wapproj -t:Build `
+& $msbuild packaging\OpenBar.Package\OpenBar.Package.wapproj -t:Build `
   -p:Configuration=Release -p:Platform=x64 -p:AppxBundle=Never `
   -p:AppxPackageSigningEnabled=false -p:UapAppxPackageBuildMode=SideloadOnly
 ```
@@ -86,7 +88,7 @@ if (-not (Test-Path $msbuild)) {  # fallback: classic BuildTools layout
 Output (unsigned):
 
 ```text
-packaging\AgentPulse.Package\AppPackages\<version>_x64_Test\<package>.msix
+packaging\OpenBar.Package\AppPackages\<version>_x64_Test\<package>.msix
 ```
 
 An unsigned MSIX cannot be installed directly; sign it (next section) or use
@@ -102,10 +104,10 @@ matches the manifest publisher:
 $cert = New-SelfSignedCertificate -Type Custom `
   -Subject 'CN=AgentPulse Development' `
   -KeyUsage DigitalSignature `
-  -FriendlyName 'Agent Pulse (local development)' `
+  -FriendlyName 'OpenBar (local development)' `
   -CertStoreLocation Cert:\CurrentUser\My `
   -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
-Export-Certificate -Cert $cert -FilePath .\AgentPulse.Dev.cer
+Export-Certificate -Cert $cert -FilePath .\OpenBar.Dev.cer
 $cert.Thumbprint
 ```
 
@@ -113,7 +115,7 @@ Trust the exported certificate on your machine (an elevated shell for the
 machine store), then sign and install:
 
 ```powershell
-Import-Certificate -FilePath .\AgentPulse.Dev.cer `
+Import-Certificate -FilePath .\OpenBar.Dev.cer `
   -CertStoreLocation Cert:\LocalMachine\TrustedPeople
 $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
   Sort-Object FullName -Descending | Select-Object -First 1).FullName
@@ -130,7 +132,7 @@ With Windows Developer Mode enabled you can register a loose layout without
 signing, after a Debug package build:
 
 ```powershell
-Add-AppxPackage -Register "packaging\AgentPulse.Package\bin\x64\Debug\AppxManifest.xml"
+Add-AppxPackage -Register "packaging\OpenBar.Package\bin\x64\Debug\AppxManifest.xml"
 ```
 
 This registers the `com.widbar.widget` AppExtension and the full-trust
@@ -141,7 +143,7 @@ exactly what ships.
 
 1. Start WidBar normally.
 2. Open **Layout** and press **Refresh free spaces** / **Refresh**.
-3. Agent Pulse appears in the catalog under **Developer**.
+3. OpenBar appears in the catalog under **Developer**.
 4. Add it to a free taskbar space.
 5. Keep **Mock data** selected for the first run; verify preview, flyout,
    settings, both monitors, and light/dark.
@@ -155,8 +157,11 @@ whether WidBar itself autostarts is your own preference.
 - **Upgrade:** build, sign with the same-subject certificate, and install
   over the existing package with `Add-AppxPackage -Path <new-msix>`. Same
   identity/publisher preserves WidBar placements and settings.
-- **Rollback:** install the previous signed MSIX over the current one the
-  same way. Settings written by a newer build remain schema-compatible with
+- **Rollback:** install the previous signed MSIX with
+  `Add-AppxPackage -Path <previous-msix> -ForceUpdateFromAnyVersion`
+  (Windows otherwise refuses to install an older version over a newer one);
+  the previous package must be signed with the same publisher certificate
+  subject. Settings written by a newer build remain schema-compatible with
   older builds of this series; if you need a clean slate, remove the widget
   from the WidBar layout and delete its per-instance settings via WidBar.
 - **Uninstall completely:** remove the widget from the WidBar layout, then

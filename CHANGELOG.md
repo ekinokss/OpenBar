@@ -1,6 +1,6 @@
 # Changelog
 
-Notable releases of Agent Pulse. Versions are package versions
+Notable releases of OpenBar. Versions are package versions
 (`Package.appxmanifest`); the WidBar plugin version is the three-part prefix
 of the package version.
 
@@ -9,6 +9,20 @@ of the package version.
 - Initial open-source publication of the Agent Pulse source (this
   repository). `0.1.8.1` below is the first source version published here;
   earlier entries summarize the pre-publication release history.
+
+## [0.2.0.0]
+
+- Product renamed from Agent Pulse to **OpenBar** ("OpenCode activity, at
+  a glance."): WidBar plugin/display names (plugin.json, MSIX DisplayName
+  and AppExtension), flyout/settings/preview text and automation names,
+  projects/namespaces/assemblies (`AgentPulse.*` → `OpenBar.*`, executable
+  `OpenBar.Widget.exe`), and documentation. The stepped-pulse mark and
+  status colors are unchanged.
+- Compatibility identities are unchanged: package identity
+  (`Ekin.AgentPulse.Widget`), publisher (`CN=AgentPulse Development`),
+  WidBar plugin id (`com.ekin.agentpulse`), and settings schema, so
+  upgrades preserve taskbar placements and per-instance settings. Package
+  version `0.2.0.0` (plugin version `0.2.0`).
 
 ## [0.1.8.1]
 

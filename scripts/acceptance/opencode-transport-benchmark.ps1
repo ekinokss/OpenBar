@@ -13,8 +13,8 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path $root ('artifacts\acceptance\bench-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 }
 
-$project = Join-Path $root 'tools\AgentPulse.Probe\AgentPulse.Probe.csproj'
-$probeDll = Join-Path $root 'tools\AgentPulse.Probe\bin\Release\net8.0\AgentPulse.Probe.dll'
+$project = Join-Path $root 'tools\OpenBar.Probe\OpenBar.Probe.csproj'
+$probeDll = Join-Path $root 'tools\OpenBar.Probe\bin\Release\net8.0\OpenBar.Probe.dll'
 $cliRoot = Join-Path $OutputDirectory 'cli-cache'
 $persistentRoot = Join-Path $OutputDirectory 'persistent-runtime'
 $workProject = Join-Path $OutputDirectory 'project'
@@ -74,7 +74,7 @@ function Add-Summary {
 function New-PendingSession {
     param([int]$Index)
 
-    $title = "AgentPulse bench $([guid]::NewGuid().ToString('N').Substring(0, 8))-$Index"
+    $title = "OpenBar bench $([guid]::NewGuid().ToString('N').Substring(0, 8))-$Index"
     $createBody = @{
         title = $title
         location = @{ directory = $workProject }
@@ -93,7 +93,7 @@ function New-PendingSession {
     $permission = opencode api POST "/api/session/$($session.id)/permission" --data $permissionBody 2>&1 | Out-String
 
     $formBody = @{
-        title = "AgentPulse bench form $Index"
+        title = "OpenBar bench form $Index"
         fields = @(@{
             key = 'choice'
             type = 'string'

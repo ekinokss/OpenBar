@@ -11,7 +11,7 @@ import hashlib, os, sys
 from PIL import Image
 
 ROOT = os.environ.get("AGENTPULSE_BRAND_ROOT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "brand"))
-REPO_IMAGES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "packaging", "AgentPulse.Package", "Images")
+REPO_IMAGES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "packaging", "OpenBar.Package", "Images")
 EX = os.path.join(ROOT, "exports")
 
 def sha256(p):

@@ -8,7 +8,7 @@ assignees: ""
 
 ## Problem
 
-<!-- What are you trying to do that Agent Pulse makes hard or impossible? -->
+<!-- What are you trying to do that OpenBar makes hard or impossible? -->
 
 ## Proposed solution
 

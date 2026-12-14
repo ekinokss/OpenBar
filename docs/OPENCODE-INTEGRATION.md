@@ -3,11 +3,11 @@
 ## Installed service
 
 - OpenCode CLI versions tested with: `2.2.7` and `2.4.2`
-  (Agent Pulse uses whatever `opencode` CLI it finds on `PATH`)
+  (OpenBar uses whatever `opencode` CLI it finds on `PATH`)
 - Background service: `opencode.exe serve --service`, listening on a
-  loopback port assigned by OpenCode (Agent Pulse discovers it through the
+  loopback port assigned by OpenCode (OpenBar discovers it through the
   CLI; it does not hardcode a port)
-- Agent Pulse uses the official CLI as a **cache-warmed, bounded one-shot
+- OpenBar uses the official CLI as a **cache-warmed, bounded one-shot
   client** against the background service. This is required because active
   execution and pending permission/form queues are process-local to the
   background service.
@@ -129,7 +129,7 @@ The flyout shows an explicit banner for limited attention coverage, unavailable 
 The probe is a separate console tool that uses the same Core adapter:
 
 ```powershell
-dotnet run --project tools\AgentPulse.Probe -- --live --json
+dotnet run --project tools\OpenBar.Probe -- --live --json
 ```
 
 Illustrative output shape (synthetic values, using the cache-warmed CLI
@@ -187,7 +187,7 @@ is retained for benchmark and future event-stream work, not as the default.
    required; a second server cannot supply them.
 3. **300 newest sessions**: the widget fetches at most 300 rows. Older sessions, including parents, may be missing; the UI marks the list as truncated. Active sessions outside the window are recovered by bounded detail reads.
 4. **No SSE consumption**: `GET /api/event` keeps a streaming connection open but produced no observable line in repeated probes, and there is no documented reconnect/event contract. Polling remains the transport; `PreferEventStream` is reserved and defaults off.
-5. **No permission replies**: Agent Pulse never calls
+5. **No permission replies**: OpenBar never calls
    `POST /api/session/{id}/permission/{requestID}`, any prompt route, any command
    route, or any config route.
 6. **Private server is experimental**: it is not wired as a user-selectable

@@ -27,7 +27,7 @@ assignees: ""
 
 ## Environment
 
-- Agent Pulse version / commit:
+- OpenBar version / commit:
 - WidBar version:
 - Windows build:
 - OpenCode version (if live mode):

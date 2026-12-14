@@ -1,18 +1,18 @@
-# Agent Pulse
+# OpenBar
 
 <p align="center">
-  <img src="packaging/AgentPulse.Package/Images/StoreLogo.scale-200.png" width="96" alt="Agent Pulse logo">
+  <img src="packaging/OpenBar.Package/Images/StoreLogo.scale-200.png" width="96" alt="OpenBar logo">
 </p>
 
-**OpenBar is the open-source repository for Agent Pulse, a Windows taskbar
-companion for OpenCode.** Agent Pulse brings your OpenCode sessions and
+**OpenBar — OpenCode activity, at a glance.** OpenBar brings your
+OpenCode sessions and
 subagent activity directly to the Windows taskbar: a small preview for
 at-a-glance status, and a flyout that lists active, waiting and recently
 finished sessions across projects. It is a read-only monitoring companion —
 it never sends prompts, answers permissions or questions, or changes
 OpenCode configuration.
 
-> Agent Pulse for OpenCode — a WidBar taskbar widget. Not affiliated with or
+> OpenBar for OpenCode — a WidBar taskbar widget. Not affiliated with or
 > endorsed by OpenCode or WidBar.
 
 > **Status:** The source code is publicly available in this repository.
@@ -20,7 +20,7 @@ OpenCode configuration.
 > release is currently available (a Store release is planned). Build from
 > source and sign the package locally with your own certificate if you
 > want to install it (see [Installation](#installation)). This source
-> snapshot is package version `0.1.8.1` (WidBar plugin version `0.1.8`).
+> snapshot is package version `0.2.0.0` (WidBar plugin version `0.2.0`).
 
 Repository: <https://github.com/ekinokss/OpenBar>
 
@@ -64,7 +64,7 @@ needs you, **green** = finished, **muted** = idle or unknown.
 
 ## How attention monitoring works
 
-Agent Pulse follows a passive-monitoring design (details in
+OpenBar follows a passive-monitoring design (details in
 [docs/OPENCODE-INTEGRATION.md](docs/OPENCODE-INTEGRATION.md)):
 
 - **Candidate discovery** — sessions are enumerated globally (newest 300),
@@ -92,12 +92,12 @@ behind the connection pill, not in a permanent footer.
 ## Architecture
 
 ```text
-src/AgentPulse.Core/          models, settings, state builder, providers,
+src/OpenBar.Core/          models, settings, state builder, providers,
                               attention monitor, mark-read services, presentation
-src/AgentPulse.Widget/        WinUI 3 WidBar plugin: preview, flyout, settings
-packaging/AgentPulse.Package/ MSIX packaging project and tile artwork
+src/OpenBar.Widget/        WinUI 3 WidBar plugin: preview, flyout, settings
+packaging/OpenBar.Package/ MSIX packaging project and tile artwork
 assets/brand/                 logo vector sources (see docs/IDENTITY.md)
-tools/AgentPulse.Probe/       read-only provider smoke test
+tools/OpenBar.Probe/       read-only provider smoke test
 tools/brand/                  brand asset generator (Python; see docs/IDENTITY.md)
 scripts/                      build, test, verification and probe helpers
 docs/                         architecture, integration, testing, deployment
@@ -107,7 +107,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
 
 ## Requirements
 
-**To run Agent Pulse:**
+**To run OpenBar:**
 
 - Windows 11 (build 22621 or newer)
 - [WidBar](https://apps.microsoft.com/detail/9PKLDNM83TP9) — the widget targets
@@ -124,7 +124,7 @@ Platform Build Tools workload for MSIX packaging.
 
 ### WidBar dependency
 
-Agent Pulse is a WidBar widget: WidBar hosts its taskbar preview and flyout
+OpenBar is a WidBar widget: WidBar hosts its taskbar preview and flyout
 inside a free space you choose in WidBar's Layout view. The widget ships as
 an MSIX AppExtension (`com.widbar.widget`) with plugin id
 `com.ekin.agentpulse`, and runs as its own process beside WidBar. Without
@@ -140,7 +140,7 @@ WidBar installed, the package still installs but nothing renders.
    git clone https://github.com/ekinokss/OpenBar.git
    cd OpenBar
    .\scripts\build.ps1 -Configuration Release -TryPackage
-   # packaging\AgentPulse.Package\AppPackages\<version>_x64_Test\*.msix
+   # packaging\OpenBar.Package\AppPackages\<version>_x64_Test\*.msix
    signtool sign /fd SHA256 /sha1 <your-cert-thumbprint> <path-to-msix>
    Add-AppxPackage -Path <path-to-msix>
    ```
@@ -151,7 +151,7 @@ WidBar installed, the package still installs but nothing renders.
    recipe. Never commit certificates or keys.
 
 2. Start WidBar, open **Layout**, refresh free spaces, and add
-   **Agent Pulse** (Developer category) to a free taskbar space.
+   **OpenBar** (Developer category) to a free taskbar space.
 3. The widget starts in Mock mode. Switch **Data source** to
    **OpenCode CLI** in the widget settings when you are ready for live data.
 
@@ -230,24 +230,24 @@ Settings are stored per taskbar instance by WidBar:
 ```powershell
 git clone https://github.com/ekinokss/OpenBar.git
 cd OpenBar
-dotnet restore AgentPulse.sln
-dotnet build AgentPulse.sln -c Release
-dotnet test tests\AgentPulse.Core.Tests\AgentPulse.Core.Tests.csproj -c Release
+dotnet restore OpenBar.sln
+dotnet build OpenBar.sln -c Release
+dotnet test tests\OpenBar.Core.Tests\OpenBar.Core.Tests.csproj -c Release
 ```
 
-`AgentPulse.Core.Tests` is the project's single (complete) test project.
+`OpenBar.Core.Tests` is the project's single (complete) test project.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites, the pipeline
 script, and conventions.
 
 ## Troubleshooting
 
-- **Agent Pulse does not appear in WidBar's catalog** — build the widget
+- **OpenBar does not appear in WidBar's catalog** — build the widget
   first (so `obj\widbar\plugin.json` exists), rebuild the package, then
   refresh free spaces in WidBar's Layout view.
 - **Signature / publisher errors on install** — the signing certificate's
   subject must exactly match the manifest publisher, and the certificate
   must be trusted on the machine before `Add-AppxPackage` (see Deployment).
-- **OpenCode CLI not found (live mode)** — Agent Pulse auto-detects
+- **OpenCode CLI not found (live mode)** — OpenBar auto-detects
   `opencode` from `PATH` with a standard npm-global-install fallback; set
   the CLI path explicitly in the widget settings if your install lives
   elsewhere.
@@ -272,7 +272,7 @@ template and SDK, Microsoft Windows App Runtime, WebView2, .NET runtime);
 see [ThirdPartyNotices.md](ThirdPartyNotices.md) for the full list.
 Built packages carry `LICENSE.txt` (the repository `LICENSE`),
 `ThirdPartyNotices.md`, and the dependency
-license texts inside the MSIX. Agent Pulse is an independent project and is
+license texts inside the MSIX. OpenBar is an independent project and is
 not affiliated with or endorsed by OpenCode, WidBar, or Microsoft.
 
 ## Documentation

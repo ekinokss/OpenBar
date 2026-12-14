@@ -62,9 +62,9 @@ try {
     }
     Check ($identity.Name -eq 'Ekin.AgentPulse.Widget') 'identity name is Ekin.AgentPulse.Widget'
     Check ($identity.Publisher -eq 'CN=AgentPulse Development') 'publisher placeholder is present'
-    Check ($identity.Version -eq '0.1.8.1') 'version is 0.1.8.1'
+    Check ($identity.Version -eq '0.2.0.0') 'version is 0.2.0.0'
     Check ($identity.ProcessorArchitecture -eq 'x64') 'architecture is x64'
-    Check ($application.Executable -eq 'AgentPulse.Widget\AgentPulse.Widget.exe') 'application executable path is correct'
+    Check ($application.Executable -eq 'OpenBar.Widget\OpenBar.Widget.exe') 'application executable path is correct'
     Check ($application.EntryPoint -eq 'Windows.FullTrustApplication') 'entry point is Windows.FullTrustApplication'
     Check ($null -ne $fullTrust) 'runFullTrust capability is present'
     Check ($extension.GetAttribute('Name') -eq 'com.widbar.widget') 'AppExtension name is com.widbar.widget'
@@ -73,16 +73,16 @@ try {
     Check ($extensionPluginId -eq 'com.ekin.agentpulse') 'manifest plugin id is com.ekin.agentpulse'
     Check ($extensionSdk -eq '2') 'manifest WidBar SDK generation is 2'
     Check ($plugin.id -eq 'com.ekin.agentpulse') 'plugin.json id matches'
-    Check ($plugin.name -eq 'Agent Pulse') 'plugin.json name matches'
-    Check ($plugin.version -eq '0.1.8') 'plugin.json version matches'
-    Check ($plugin.executable -eq 'AgentPulse.Widget.exe') 'plugin.json executable matches assembly name'
+    Check ($plugin.name -eq 'OpenBar') 'plugin.json name matches'
+    Check ($plugin.version -eq '0.2.0') 'plugin.json version matches'
+    Check ($plugin.executable -eq 'OpenBar.Widget.exe') 'plugin.json executable matches assembly name'
 
     foreach ($relative in @(
         'Public\plugin.json',
-        'AgentPulse.Widget\AgentPulse.Widget.exe',
-        'AgentPulse.Widget\AgentPulse.Core.dll',
-        'AgentPulse.Widget\WidBar.SDK.dll',
-        'AgentPulse.Widget\AgentPulse.Widget.deps.json',
+        'OpenBar.Widget\OpenBar.Widget.exe',
+        'OpenBar.Widget\OpenBar.Core.dll',
+        'OpenBar.Widget\WidBar.SDK.dll',
+        'OpenBar.Widget\OpenBar.Widget.deps.json',
         'resources.pri',
         'Images\StoreLogo.scale-100.png',
         'Images\AppIcon.scale-100.png')) {

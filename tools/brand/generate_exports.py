@@ -1,4 +1,4 @@
-"""AgentPulse identity - reproducible SVG + PNG export generator.
+"""OpenBar identity - reproducible SVG + PNG export generator.
 
 Single source of truth for geometry. Writes:
   source/primary/*.svg, source/concepts/*.svg
@@ -7,7 +7,7 @@ Single source of truth for geometry. Writes:
   exports/monochrome/, exports/taskbar/*.ico, exports/concepts/, exports/preview/
 
 Requires: Python 3.12 + Pillow 10.1 or newer. No Inkscape/ImageMagick needed.
-Run:  python tools/brand/generate_exports.py  (writes assets/brand/exports; packaging set lives in packaging/AgentPulse.Package/Images)
+Run:  python tools/brand/generate_exports.py  (writes assets/brand/exports; packaging set lives in packaging/OpenBar.Package/Images)
 All drawing is supersampled (3x target) then LANCZOS-downscaled.
 """
 import os
@@ -139,7 +139,7 @@ def svg_mark(ink_hex, tip_hex, bg_hex=None, extra=""):
     pts = " ".join(f"{x},{y}" for x,y in PRIMARY_PTS)
     bg = f'<rect width="256" height="256" fill="{bg_hex}"/>' if bg_hex else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">\n'
-            f'  <title>Agent Pulse primary mark</title>\n  {bg}{extra}\n'
+            f'  <title>OpenBar primary mark</title>\n  {bg}{extra}\n'
             f'  <polyline points="{pts}" fill="none" stroke="{ink_hex}" stroke-width="24" '
             f'stroke-linecap="round" stroke-linejoin="round"/>\n'
             f'  <circle cx="{TIP[0]}" cy="{TIP[1]}" r="{TIP_R}" fill="{tip_hex}"/>\n</svg>\n')
@@ -174,10 +174,10 @@ def write_svgs():
     pts = " ".join(f"{x},{y}" for x,y in PRIMARY_PTS)
     files[f"{P}/agentpulse-lockup-horizontal.svg"] = (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 256" width="960" height="256">\n'
-      '  <title>Agent Pulse lockup (requires Segoe UI; convert text to outlines before print)</title>\n'
+      '  <title>OpenBar lockup (requires Segoe UI; convert text to outlines before print)</title>\n'
       f'  <polyline points="{pts}" fill="none" stroke="#0F1B2D" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>\n'
       f'  <circle cx="{TIP[0]}" cy="{TIP[1]}" r="{TIP_R}" fill="#006FB8"/>\n'
-      '  <text x="282" y="140" font-family="Segoe UI" font-size="92" font-weight="600" fill="#0F1B2D">Agent Pulse</text>\n'
+      '  <text x="282" y="140" font-family="Segoe UI" font-size="92" font-weight="600" fill="#0F1B2D">OpenBar</text>\n'
       '  <text x="286" y="188" font-family="Segoe UI" font-size="27" letter-spacing="6" fill="#5A6B82">OPENCODE ACTIVITY, AT A GLANCE</text>\n</svg>\n')
     for path, content in files.items():
         with open(path,"w",encoding="utf-8",newline="\n") as f: f.write(content)

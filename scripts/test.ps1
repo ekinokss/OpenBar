@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-dotnet test (Join-Path $root 'tests\AgentPulse.Core.Tests\AgentPulse.Core.Tests.csproj') `
+dotnet test (Join-Path $root 'tests\OpenBar.Core.Tests\OpenBar.Core.Tests.csproj') `
     -c $Configuration `
     --nologo `
     --logger 'console;verbosity=normal'

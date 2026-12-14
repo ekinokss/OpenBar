@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 256" width="960" height="256">
-  <title>Agent Pulse lockup (requires Segoe UI; convert text to outlines before print)</title>
+  <title>OpenBar lockup (requires Segoe UI; convert text to outlines before print)</title>
   <polyline points="26,128 74,128 100,72 128,180 150,128 172,128 188,162 224,162" fill="none" stroke="#0F1B2D" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="224" cy="162" r="17" fill="#006FB8"/>
-  <text x="282" y="140" font-family="Segoe UI" font-size="92" font-weight="600" fill="#0F1B2D">Agent Pulse</text>
+  <text x="282" y="140" font-family="Segoe UI" font-size="92" font-weight="600" fill="#0F1B2D">OpenBar</text>
   <text x="286" y="188" font-family="Segoe UI" font-size="27" letter-spacing="6" fill="#5A6B82">OPENCODE ACTIVITY, AT A GLANCE</text>
 </svg>

@@ -1,8 +1,8 @@
-# Agent Pulse design system
+# OpenBar design system
 
 Companion to `docs/IDENTITY.md` (logo/brand). This spec covers the in-app
 visual language shared by the taskbar preview, flyout and settings.
-Implementation tokens live in `src/AgentPulse.Core/Presentation/DesignTokens.cs`;
+Implementation tokens live in `src/OpenBar.Core/Presentation/DesignTokens.cs`;
 status colors in `ThemeColors.cs` / `StatusVisualPolicy.cs`.
 
 ## Principles
@@ -26,7 +26,7 @@ Font: Segoe UI (WinUI default). Sizes in DIP.
 
 | Role | Size / line | Weight | Use |
 |---|---|---|---|
-| Flyout title | 18 / 22 (`TitleFontSize`) | Semibold | "Agent Pulse" header |
+| Flyout title | 18 / 22 (`TitleFontSize`) | Semibold | "OpenBar" header |
 | Settings title | 20 | Semibold | Settings page heading |
 | Subtitle | 11 | Regular | "OpenCode activity · updated …" |
 | Summary value | 20 / 24 | Semibold | Active / Needs you / Finished counts |

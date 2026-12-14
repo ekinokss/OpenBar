@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
-$probe = Join-Path $root 'tools\AgentPulse.Probe\AgentPulse.Probe.csproj'
+$probe = Join-Path $root 'tools\OpenBar.Probe\OpenBar.Probe.csproj'
 
 $probeArgs = @('--live')
 if ($CliPath) {

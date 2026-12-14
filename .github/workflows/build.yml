@@ -26,19 +26,19 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore AgentPulse.sln --nologo
+        run: dotnet restore OpenBar.sln --nologo
 
       - name: Build core library
-        run: dotnet build src/AgentPulse.Core/AgentPulse.Core.csproj -c Release --no-restore --nologo
+        run: dotnet build src/OpenBar.Core/OpenBar.Core.csproj -c Release --no-restore --nologo
 
       - name: Build widget (x64)
-        run: dotnet build src/AgentPulse.Widget/AgentPulse.Widget.csproj -c Release -p:Platform=x64 --no-restore --nologo
+        run: dotnet build src/OpenBar.Widget/OpenBar.Widget.csproj -c Release -p:Platform=x64 --no-restore --nologo
 
       - name: Build tests
-        run: dotnet build tests/AgentPulse.Core.Tests/AgentPulse.Core.Tests.csproj -c Release --no-restore --nologo
+        run: dotnet build tests/OpenBar.Core.Tests/OpenBar.Core.Tests.csproj -c Release --no-restore --nologo
 
       - name: Test
-        run: dotnet test tests/AgentPulse.Core.Tests/AgentPulse.Core.Tests.csproj -c Release --no-build --nologo --logger "console;verbosity=minimal"
+        run: dotnet test tests/OpenBar.Core.Tests/OpenBar.Core.Tests.csproj -c Release --no-build --nologo --logger "console;verbosity=minimal"
 
       - name: Verify package source
         shell: pwsh

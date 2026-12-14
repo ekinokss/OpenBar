@@ -11,8 +11,8 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path $root ('artifacts\acceptance\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 }
 
-$project = Join-Path $root 'tools\AgentPulse.Probe\AgentPulse.Probe.csproj'
-$probeDll = Join-Path $root 'tools\AgentPulse.Probe\bin\Release\net8.0\AgentPulse.Probe.dll'
+$project = Join-Path $root 'tools\OpenBar.Probe\OpenBar.Probe.csproj'
+$probeDll = Join-Path $root 'tools\OpenBar.Probe\bin\Release\net8.0\OpenBar.Probe.dll'
 $results = [System.Collections.Generic.List[object]]::new()
 $failures = [System.Collections.Generic.List[string]]::new()
 
