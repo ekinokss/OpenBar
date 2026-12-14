@@ -81,7 +81,8 @@
       <Link>Notices\Microsoft.NETCore.App.LICENSE.TXT</Link>
     </Content>
     <Content Include="Notices\Microsoft.NETCore.App.THIRD-PARTY-NOTICES.TXT">
-      <Link>Notices\Microsoft.NETCore.App.THIRD-PARTY-NOTICES.TXT</Link>
+      <!-- Link name avoids hyphen-qualifier PRI249 resolution warnings. -->
+      <Link>Notices\Microsoft.NETCore.App.ThirdPartyNotices.TXT</Link>
     </Content>
     <Content Include="Images\*.png" />
   </ItemGroup>

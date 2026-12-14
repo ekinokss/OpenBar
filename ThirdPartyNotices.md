@@ -166,7 +166,8 @@ The self-contained .NET runtime pack (version 8.0.33, as shipped) and the
 MIT-licensed .NET Foundation libraries consumed by this project
 (`System.Numerics.Tensors` 9.0.0) are distributed under the MIT License
 (© .NET Foundation and Contributors). The runtime pack's full
-`THIRD-PARTY-NOTICES.TXT` is carried inside binary packages under `Notices\`;
+`THIRD-PARTY-NOTICES.TXT` is carried inside binary packages as
+`Notices\Microsoft.NETCore.App.ThirdPartyNotices.TXT`;
 its license text is:
 
 ```text
