@@ -26,10 +26,20 @@ Repository: <https://github.com/ekinokss/OpenBar>
 
 ## Screenshots
 
-Screenshots are being recaptured for the OpenBar rebrand (0.2.0.0) and will
-be restored in a follow-up. The flyout, settings, and preview UI carry over
-the accepted minimalist design; see [docs/DESIGN.md](docs/DESIGN.md). All
-product screenshots use deterministic Mock data (no real sessions).
+All screenshots use deterministic Mock data (no real sessions). They were
+recaptured for the OpenBar rebrand (0.2.0.0) in an isolated test VM after
+in-place upgrade from Agent Pulse 0.1.8.1:
+
+| | |
+|---|---|
+| ![Active sessions](docs/screenshots/mock/flyout-active-dark.png) | ![Root with subagents](docs/screenshots/mock/flyout-subagents-dark.png) |
+| ![Question waiting](docs/screenshots/mock/flyout-question-dark.png) | ![Permission waiting](docs/screenshots/mock/flyout-permission-dark.png) |
+| ![Unread completion](docs/screenshots/mock/flyout-unread-dark.png) | ![Light theme](docs/screenshots/mock/flyout-active-light.png) |
+
+The earlier unverified-only and mixed confirmed+unverified captures are not
+restored: the Mock provider marks all of its attention as verified by
+construction, so those states cannot be synthesized with deterministic Mock
+data. See [docs/DESIGN.md](docs/DESIGN.md) for the design.
 
 ## Features
 
