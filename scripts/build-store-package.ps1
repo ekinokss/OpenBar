@@ -51,6 +51,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Configuration -ne 'Release') { throw 'Store submissions must be built in Release configuration.' }
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
@@ -130,13 +131,12 @@ if ((Get-FileHash $canonical -Algorithm SHA256).Hash -ne $canonicalHashBefore) {
 
 # --- Ensure generated plugin.json exists (wapproj links it) ---
 $pluginJson = Join-Path $root 'src\OpenBar.Widget\obj\widbar\plugin.json'
-if (-not (Test-Path $pluginJson)) {
-    Invoke-Step 'Build widget (generate plugin.json)' {
-        dotnet build (Join-Path $root 'src\OpenBar.Widget\OpenBar.Widget.csproj') -c $Configuration -p:Platform=x64 --nologo
-    }
+Invoke-Step 'Build widget (fresh plugin.json)' {
+    dotnet build (Join-Path $root 'src\OpenBar.Widget\OpenBar.Widget.csproj') -c $Configuration -p:Platform=x64 --nologo
 }
 
 # --- Two-step Restore / Build with Store bundle properties ---
+$buildStart = Get-Date
 $manifestProp = "-p:StoreManifestPath=$storeManifest"
 Invoke-Step 'Restore package project (Store)' {
     & $msbuild $wapproj -t:Restore -p:Configuration=$Configuration -p:Platform=x64 $manifestProp -nologo -v:minimal
@@ -156,10 +156,11 @@ Write-Host "Canonical manifest SHA256 unchanged: $canonicalHashBefore"
 $appPackages = Join-Path $root 'packaging\OpenBar.Package\AppPackages'
 $upload = Get-ChildItem $appPackages -Recurse -Filter *.msixupload | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $upload) { throw 'No .msixupload produced under AppPackages.' }
+if ($upload.LastWriteTime -lt $buildStart.AddSeconds(-2)) { throw "Newest .msixupload ($($upload.FullName), $($upload.LastWriteTime.ToString('o'))) predates this build (started $($buildStart.ToString('o'))); refusing stale artifact." }
 Write-Host '==> Store artifacts' -ForegroundColor Cyan
 Show-Hash $upload.FullName
 
-$inspect = Join-Path 'D:\Temp' ("openbar-store-build-" + [guid]::NewGuid().ToString('N'))
+$inspect = Join-Path ([IO.Path]::GetTempPath()) ("openbar-store-build-" + [guid]::NewGuid().ToString('N'))
 try {
     New-Item -ItemType Directory -Path $inspect -Force | Out-Null
     Add-Type -AssemblyName System.IO.Compression.FileSystem

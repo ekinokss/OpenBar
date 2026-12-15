@@ -281,8 +281,9 @@ public sealed class FlyoutView : Grid
         _actionStatus.TextWrapping = TextWrapping.Wrap;
         _actionStatus.VerticalAlignment = VerticalAlignment.Center;
         _actionStatus.Visibility = Visibility.Collapsed;
-        // Note: WinAppSDK 2.6 AutomationProperties has no LiveSetting API;
-        // action status is carried in the UIA tree for browse-mode reading.
+        // WinAppSDK 2.6 does expose AutomationLiveSetting; announce status
+        // changes politely (the tree also carries them for browse-mode reading).
+        AutomationProperties.SetLiveSetting(_actionStatus, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
 
         _cancelButton = new Button
         {
@@ -322,6 +323,7 @@ public sealed class FlyoutView : Grid
             // Re-apply recorded brushes now that the tree has a resolved
             // theme (elements created while detached captured the app theme).
             ViewHelpers.ApplyTheme(this);
+            NameHostSettingsButton();
             _spinner.SetGroupVisible("flyout", true);
             Reapply();
         };
@@ -558,6 +560,59 @@ public sealed class FlyoutView : Grid
             if (_refreshButton.IsLoaded)
             {
                 _refreshButton.Focus(FocusState.Programmatic);
+            }
+        }
+        catch
+        {
+        }
+    }
+
+    // The settings gear is host chrome (FlyoutHostWindow), not plugin content,
+    // and the SDK exposes no naming hook for it. Name it defensively: exactly
+    // one unnamed Button outside this subtree in the window root is the gear.
+    private void NameHostSettingsButton()
+    {
+        try
+        {
+            var root = XamlRoot?.Content as DependencyObject;
+            if (root is null)
+            {
+                return;
+            }
+
+            var candidates = new List<Button>();
+            foreach (var element in Descendants(root))
+            {
+                if (element is not Button button)
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)))
+                {
+                    continue;
+                }
+
+                var inside = false;
+                for (DependencyObject? p = button; p is not null; p = VisualTreeHelper.GetParent(p))
+                {
+                    if (ReferenceEquals(p, this))
+                    {
+                        inside = true;
+                        break;
+                    }
+                }
+
+                if (!inside)
+                {
+                    candidates.Add(button);
+                }
+            }
+
+            if (candidates.Count == 1)
+            {
+                AutomationProperties.SetName(candidates[0], "OpenBar settings");
+                AutomationProperties.SetHelpText(candidates[0], "Open settings for this widget instance.");
             }
         }
         catch

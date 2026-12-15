@@ -70,12 +70,7 @@ $expected = if ($Mode -eq 'Store') {
 $otherName = if ($Mode -eq 'Store') { 'Ekin.AgentPulse.Widget' } else { 'ekinoks.OpenBar' }
 
 if (-not $PackagePath) {
-    $appPackages = Join-Path $root 'packaging\OpenBar.Package\AppPackages'
-    $candidates = Get-ChildItem $appPackages -Recurse -File |
-        Where-Object { $_.Extension -in $expected.Extensions -and $_.FullName -notmatch '\\Dependencies\\' }
-    $found = $candidates | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if (-not $found) { throw "No artifact found under $appPackages for mode $Mode; pass -PackagePath." }
-    $PackagePath = $found.FullName
+    throw 'PackagePath is required: verification must bind to an exact artifact, never newest-by-time selection (a failed build followed by verify must not PASS on a stale bundle).'
 }
 if (-not (Test-Path $PackagePath)) { throw "Package not found: $PackagePath" }
 $PackagePath = (Resolve-Path $PackagePath).Path
@@ -84,7 +79,7 @@ $sig = Get-AuthenticodeSignature $PackagePath
 Report "outer file Authenticode status = $($sig.Status)"
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$workRoot = Join-Path 'D:\Temp' ("openbar-verify-" + $Mode.ToLowerInvariant() + "-" + [guid]::NewGuid().ToString('N'))
+$workRoot = Join-Path ([IO.Path]::GetTempPath()) ("openbar-verify-" + $Mode.ToLowerInvariant() + "-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $workRoot -Force | Out-Null
 
 try {
@@ -118,12 +113,20 @@ try {
         foreach ($outerFile in (Get-ChildItem $outer -File | Sort-Object Name)) {
             Report "upload contains: $($outerFile.Name) ($($outerFile.Length) bytes)"
         }
+        $script:symPkgCount = 0
+        $script:symPdbTotal = 0
         foreach ($sym in (Get-ChildItem $outer -Recurse -Filter *.appxsym -File | Sort-Object FullName)) {
             $symDir = Join-Path $workRoot ("sym-" + $sym.BaseName)
             Expand-ZipTo $sym.FullName $symDir
             $symPdbs = @(Get-ChildItem $symDir -Recurse -Filter *.pdb -File)
+            $script:symPkgCount++
+            $script:symPdbTotal += $symPdbs.Count
             Report "symbol package $($sym.Name): $($symPdbs.Count) .pdb file(s): $(($symPdbs | ForEach-Object { $_.Name }) -join ', ')"
         }
+    }
+    if ($Mode -eq 'Store') {
+        Check ($script:symPkgCount -eq 2) "exactly 2 symbol packages in upload (x64+arm64; actual: $script:symPkgCount)"
+        Check ($script:symPdbTotal -ge 2) "symbol packages contain .pdb files (actual total: $script:symPdbTotal)"
     }
     Check ($archMsix.Count -gt 0) 'at least one architecture .msix found inside artifact'
     Report "loose .pdb files at upload/bundle level: $($outerPdbs.Count)"
@@ -181,6 +184,18 @@ try {
                 Check ($plugin.executable -eq 'OpenBar.Widget.exe') "[$label] plugin.json executable is OpenBar.Widget.exe"
             }
 
+            $depNodes = @($manifest.SelectNodes('//*[local-name()="PackageDependency"]'))
+            $wasdkDep = @($depNodes | Where-Object { $_.GetAttribute('Name') -eq 'Microsoft.WindowsAppRuntime.2' })
+            Check ($wasdkDep.Count -eq 1) "[$label] exactly one Microsoft.WindowsAppRuntime.2 PackageDependency (actual: $($wasdkDep.Count))"
+            if ($wasdkDep.Count -eq 1) {
+                $minVer = $wasdkDep[0].GetAttribute('MinVersion')
+                $verOk = $false
+                try { $verOk = ([version]$minVer -ge [version]'2.6.4.0') } catch { }
+                Check $verOk "[$label] WindowsAppRuntime.2 MinVersion >= 2.6.4.0 (actual: $minVer)"
+                Check ($wasdkDep[0].GetAttribute('Publisher') -like 'CN=Microsoft Corporation*') "[$label] WindowsAppRuntime.2 Publisher is Microsoft (actual: $($wasdkDep[0].GetAttribute('Publisher')))"
+            }
+            Check (@(Get-ChildItem $unpack -Recurse -Filter *.pdb -File).Count -eq 0) "[$label] no loose .pdb inside package"
+
             foreach ($relative in @(
                 'LICENSE.txt', 'ThirdPartyNotices.md',
                 'Notices\Microsoft.WindowsAppSDK.license.txt',
@@ -234,7 +249,6 @@ finally {
 Write-Host ''
 if ($failures.Count -eq 0) {
     Write-Host "Package verification ($Mode): PASS" -ForegroundColor Green
-    exit 0
+    return
 }
-Write-Host ("Package verification ({0}): FAIL ({1} checks)" -f $Mode, $failures.Count) -ForegroundColor Red
-exit 1
+throw ("Package verification ({0}): FAIL ({1} checks)" -f $Mode, $failures.Count)
