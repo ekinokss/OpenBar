@@ -88,8 +88,13 @@ try {
         'OpenBar.Widget\Microsoft.Windows.SDK.NET.dll',
         'OpenBar.Widget\WinRT.Runtime.dll',
         'OpenBar.Widget\Microsoft.Web.WebView2.Core.dll',
+        'OpenBar.Widget\Microsoft.Web.WebView2.Core.Projection.dll',
+        'OpenBar.Widget\WebView2Loader.dll',
         'OpenBar.Widget\coreclr.dll',
         'resources.pri',
+        'LICENSE.txt',
+        'ThirdPartyNotices.md',
+        'Notices\CsWinRT.LICENSE.txt',
         'Images\StoreLogo.scale-100.png',
         'Images\AppIcon.scale-100.png')) {
         Check (Test-Path (Join-Path $unpack $relative)) "package contains $relative"
@@ -99,13 +104,28 @@ try {
         'OpenBar.Widget\onnxruntime.dll',
         'OpenBar.Widget\Microsoft.ML.OnnxRuntime.dll',
         'OpenBar.Widget\Microsoft.Windows.AI.MachineLearning.dll',
+        'OpenBar.Widget\Microsoft.Windows.AI.MachineLearning.Projection.dll',
+        'OpenBar.Widget\Microsoft.Windows.AI.ContentSafety.Projection.dll',
+        'OpenBar.Widget\Microsoft.Windows.AI.Foundation.Projection.dll',
+        'OpenBar.Widget\Microsoft.Windows.AI.Imaging.Projection.dll',
+        'OpenBar.Widget\Microsoft.Windows.AI.Projection.dll',
+        'OpenBar.Widget\Microsoft.Windows.AI.Text.Projection.dll',
+        'OpenBar.Widget\Microsoft.Windows.AI.Video.Projection.dll',
         'OpenBar.Widget\System.Numerics.Tensors.dll',
         'OpenBar.Widget\DWriteCore.dll',
         'OpenBar.Widget\Microsoft.Windows.Search.Projection.dll',
         'OpenBar.Widget\Microsoft.Windows.Widgets.Projection.dll',
-        'OpenBar.Widget\Microsoft.Graphics.Imaging.Projection.dll')) {
-        Check (-not (Test-Path (Join-Path $unpack $relative))) "excluded payload is absent: $relative"
+        'OpenBar.Widget\Microsoft.Graphics.Imaging.Projection.dll',
+        'Microsoft.Web.WebView2.Core.dll',
+        'Microsoft.Web.WebView2.Core.Projection.dll',
+        'Microsoft.Web.WebView2.Core.winmd')) {
+        Check (-not (Test-Path (Join-Path $unpack $relative))) "excluded or duplicate payload is absent: $relative"
     }
+    foreach ($pattern in @('Microsoft.Windows.AI.*.Projection.dll', '*.winmd')) {
+        $hits = @(Get-ChildItem $unpack -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like $pattern })
+        Check ($hits.Count -eq 0) "no $pattern anywhere in package (actual: $($hits.Count))"
+    }
+    Check (@(Get-ChildItem $unpack -Recurse -Filter *.pdb -File).Count -eq 0) 'no loose .pdb inside package'
 }
 finally {
     if (-not $KeepUnpacked -and (Test-Path $unpack)) {

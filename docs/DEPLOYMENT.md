@@ -4,12 +4,18 @@ This document is the single current procedure for producing and installing
 an OpenBar MSIX from source. It applies to maintainers and to
 contributors sideloading a personal build. OpenBar is not distributed
 through the Microsoft Store and no downloadable binary is published in this
-repository; a Store release is planned but not currently available, and
-there is no Store identity today.
+repository; a Store release is planned but not currently available. The
+canonical contributor manifest uses the sideload identity below; the
+source-only Store candidate build applies the reserved Microsoft Store
+identity without modifying the tracked canonical manifest.
 
 ## Package identity (read first)
 
-The package is defined by `packaging/OpenBar.Package/Package.appxmanifest`:
+The package is defined by `packaging/OpenBar.Package/Package.appxmanifest`
+(contributor/sideload identity below); the Store candidate build derives the
+reserved Microsoft Store identity `ekinoks.OpenBar` / publisher
+`CN=E8B8A6B8-AEB4-48D6-8107-61B30E367A21` / PublisherDisplayName `ekinoks`
+from that tracked manifest without modifying it:
 
 - Identity: `Ekin.AgentPulse.Widget`
 - Publisher: `CN=AgentPulse Development`
@@ -32,10 +38,20 @@ certificate subject.
 To build and package:
 
 - .NET SDK 10.0.405 (see `global.json`)
-- Windows SDK 10.0.26100
-- Visual Studio 2022 (Build Tools edition suffices) with the **Universal
-  Windows Platform Build Tools** workload — provides MSBuild and the
-  DesktopBridge targets the `.wapproj` needs
+
+To build the Store candidate:
+
+- Windows SDK 10.0.26100 x64 (`makeappx.exe`, `makepri.exe`) - used by
+  `scripts/build-store-package.ps1`; no previously built OpenBar package or
+  private archive is required, and Visual Studio is not required for this
+  path.
+
+Optional contributor `.wapproj` sideload builds additionally need Visual
+Studio 2022 (Build Tools edition suffices) with the **Universal Windows
+Platform Build Tools** workload - provides MSBuild and the DesktopBridge
+targets the `.wapproj` needs. On hosts where MSBuild cannot load the .NET 10
+SDK/DesktopBridge combination, use the source-only Store build procedure
+below instead.
 
 To run:
 
@@ -93,6 +109,40 @@ packaging\OpenBar.Package\AppPackages\<version>_x64_Test\<package>.msix
 
 An unsigned MSIX cannot be installed directly; sign it (next section) or use
 Developer Mode loose-layout registration (below).
+
+## Build the Store candidate (source-only .msixupload)
+
+The Microsoft Store candidate for the reserved `ekinoks.OpenBar` identity
+(x64 + ARM64 bundle, self-contained .NET 10) is built from tracked source
+only with the official Windows SDK tools - no prior OpenBar package, private
+archive, or Visual Studio installation is needed:
+
+```powershell
+.\scripts\build-store-package.ps1 -Configuration Release -DotNetPath <path-to-dotnet-10.0.405>
+```
+
+- The script locates Windows SDK x64 `makeappx.exe` and `makepri.exe`
+  (override with `-MakeAppxPath` / `-MakePriPath`), publishes both
+  architectures self-contained in Release with PDBs, and generates each
+  architecture's Store `AppxManifest.xml` from the tracked canonical
+  `Package.appxmanifest` (reserved Store identity, framework dependencies,
+  plugin metadata and EN-US resource declaration preserved; the canonical
+  manifest stays untouched).
+- `resources.pri` is regenerated per architecture with `makepri.exe` from
+  the tracked `Images`, `Notices`, `LICENSE`, `ThirdPartyNotices.md`,
+  generated `Public\plugin.json` and the freshly compiled `App.xbf`, using
+  `packaging\OpenBar.Package\Store\priconfig.template.xml` (language, scale,
+  target-size and alternate-form qualifiers; single PRI without split scale
+  packages).
+- Each architecture MSIX contains no `.pdb`; PDBs are packed into
+  per-architecture `.appxsym` symbol packages. The upload contains the
+  x64+ARM64 `.msixbundle` plus both `.appxsym` files, and the script runs
+  `scripts\verify-store-package.ps1 -Mode Store -PackagePath <upload>`.
+- Output (unsigned; Store re-signs):
+
+```text
+packaging\OpenBar.Package\obj\store\artifacts\OpenBar.Package_0.2.1.0_x64_arm64_bundle.msixupload
+```
 
 ## Create and trust a personal signing certificate
 

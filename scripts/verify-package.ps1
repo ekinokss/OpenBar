@@ -126,6 +126,41 @@ foreach ($excluded in @(
     Check ($csprojRaw.Contains($excluded)) "$pkgName is excluded from assets"
 }
 Check ($csprojRaw.Contains('<Target Name="OpenBarAssertLeanPayload" AfterTargets="Publish">')) 'publish-time positive/negative lean payload assertions are present'
+Check ($csprojRaw.Contains('Microsoft.Windows.AI.ContentSafety.Projection.dll')) 'publish-time assertion covers Windows AI content-safety projection'
+Check ($csprojRaw.Contains('Microsoft.Windows.AI.Foundation.Projection.dll')) 'publish-time assertion covers Windows AI foundation projection'
+Check ($csprojRaw.Contains('Microsoft.Windows.AI.Imaging.Projection.dll')) 'publish-time assertion covers Windows AI imaging projection'
+Check ($csprojRaw.Contains('Microsoft.Windows.AI.Projection.dll')) 'publish-time assertion covers Windows AI projection'
+Check ($csprojRaw.Contains('Microsoft.Windows.AI.Text.Projection.dll')) 'publish-time assertion covers Windows AI text projection'
+Check ($csprojRaw.Contains('Microsoft.Windows.AI.Video.Projection.dll')) 'publish-time assertion covers Windows AI video projection'
+Check ($csprojRaw.Contains('OpenBarForbiddenWinMd') -and $csprojRaw.Contains('OpenBarForbiddenAiProjection')) 'publish-time wildcard assertions cover WinMD and all Windows AI projections'
+
+$storeBuildPath = Join-Path $root 'scripts\build-store-package.ps1'
+Check (Test-Path $storeBuildPath) 'source-only Store build script exists'
+if (Test-Path $storeBuildPath) {
+    $storeBuildRaw = Get-Content $storeBuildPath -Raw
+    Check ($storeBuildRaw -notmatch '(?i)BaselinePackagePath|M6-B-R1|baseline-upload') 'Store build script has no private baseline package dependency'
+    Check ($storeBuildRaw -match 'Package\.appxmanifest' -and $storeBuildRaw -match 'PackageDependency' -and $storeBuildRaw -match 'ekinoks\.OpenBar') 'Store build script generates the Store manifest from tracked canonical source'
+    Check ($storeBuildRaw -match 'makepri' -and $storeBuildRaw -match 'priconfig\.template\.xml') 'Store build script generates resources.pri with MakePri from tracked inputs'
+    Check ($storeBuildRaw -match 'appxsym' -and $storeBuildRaw -notmatch 'DebugType=None|DebugSymbols=false') 'Store build script restores PDB/appxsym symbol generation'
+    Check ($storeBuildRaw -match 'verify-store-package\.ps1') 'Store build script invokes the Store package verifier'
+}
+$priTemplate = Join-Path $root 'packaging\OpenBar.Package\Store\priconfig.template.xml'
+Check (Test-Path $priTemplate) 'tracked MakePri configuration template exists'
+if (Test-Path $priTemplate) {
+    $priTemplateRaw = Get-Content $priTemplate -Raw
+    Check ($priTemplateRaw -match 'Language" value="en-US"' -and $priTemplateRaw -match 'Scale' -and $priTemplateRaw -match 'TargetSize' -and $priTemplateRaw -match 'AlternateForm') 'MakePri template declares language, scale, target-size and alternate-form qualifiers'
+    Check ($priTemplateRaw -match 'indexer-config type="folder"' -and $priTemplateRaw -match 'EMBEDFILES') 'MakePri template indexes source resources and embedded App.xbf'
+    Check ($priTemplateRaw -notmatch '<packaging>|autoResourcePackage') 'MakePri template keeps a single resources.pri (no scale package split)'
+}
+$csWinRtNotice = Join-Path $root 'packaging\OpenBar.Package\Notices\CsWinRT.LICENSE.txt'
+Check (Test-Path $csWinRtNotice) 'distinct CsWinRT MIT notice exists'
+if (Test-Path $csWinRtNotice) {
+    Check ((Get-FileHash $csWinRtNotice -Algorithm SHA256).Hash -eq '9906940F61B1F0B533FA7D99BAF55178B2808FBE113EA51DFBFAD8572CCD5F2B') 'CsWinRT notice matches authoritative upstream LICENSE bytes (commit 8649ee3e)'
+}
+Check ($wapproj -match 'Notices\\CsWinRT\.LICENSE\.txt') 'packaging project links CsWinRT.LICENSE.txt into Notices'
+$thirdPartyNoticesRaw = Get-Content (Join-Path $root 'ThirdPartyNotices.md') -Raw
+Check ($thirdPartyNoticesRaw -notmatch 'Core/projection/winmd') 'ThirdPartyNotices does not claim WebView2 winmd ships'
+Check ($thirdPartyNoticesRaw -match 'CsWinRT\.LICENSE\.txt' -and $thirdPartyNoticesRaw -match '8649ee3eeb2445ca2a36d80d878ef60b96a6c65d') 'ThirdPartyNotices carries distinct C#/WinRT MIT attribution and source provenance'
 
 Write-Host ''
 if ($failures.Count -eq 0) {

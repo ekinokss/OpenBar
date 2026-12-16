@@ -19,12 +19,16 @@ Runtime (to *use* the widget):
 Building from source:
 
 - .NET SDK 10.0.405 (see `global.json`; later 10.0.4xx patches roll forward)
-- Windows SDK 10.0.26100 including the targeting pack
+- Windows SDK 10.0.26100 including the targeting pack - also provides the
+  `makeappx.exe` / `makepri.exe` tools used by the source-only Store build
+  (`scripts/build-store-package.ps1`); no private package or prior OpenBar
+  build is required
 - Visual Studio 2022 (Build Tools edition is sufficient) with the
-  **Universal Windows Platform Build Tools** workload — only needed to produce
-  an MSIX package; plain library/widget builds work with the .NET SDK alone
+  **Universal Windows Platform Build Tools** workload - optional, only for
+  the contributor `.wapproj` sideload MSIX path; plain library/widget builds
+  and the Store `.msixupload` build work without Visual Studio
 - PowerShell 7 (`pwsh`) recommended for the scripts in `scripts/`
-- Python 3.12 + Pillow — only for the optional brand-asset generator in
+- Python 3.12 + Pillow - only for the optional brand-asset generator in
   `tools/brand/` (see `docs/IDENTITY.md`)
 
 The WidBar.SDK package is consumed from nuget.org (see `nuget.config`); no
@@ -46,7 +50,8 @@ verification, and optionally MSIX packaging):
 
 ```powershell
 .\scripts\build.ps1 -Configuration Release
-.\scripts\build.ps1 -Configuration Release -TryPackage   # also builds an unsigned MSIX
+.\scripts\build.ps1 -Configuration Release -TryPackage   # optional wapproj contributor MSIX
+.\scripts\build-store-package.ps1 -Configuration Release -DotNetPath <dotnet-10.0.405>   # Store .msixupload (x64+ARM64 + .appxsym)
 .\scripts\verify-package.ps1                              # source-only checks; build the widget first
 ```
 

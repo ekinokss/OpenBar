@@ -22,18 +22,29 @@ of the package version.
   `ExcludeAssets="all"`, with publish-time and package-verifier positive and
   negative content assertions for x64 and ARM64. WinUI, Windows SDK/WinRT
   projections, WidBar.SDK 2.3.0 and WebView2 components are retained.
-- Packaging: deterministic MakeAppx-based Store bundle assembly for the
-  .NET 10 SDK toolchain (same approach as the qualified WhatBar build), with
-  the accepted per-architecture Store manifest template and `resources.pri`
-  carried forward; no source, identity, plugin id, settings schema or
-  runtime-cache changes.
+- Packaging: source-only deterministic MakeAppx/MakePri Store bundle
+  assembly for the .NET 10 SDK toolchain (standard Windows SDK tooling; no
+  dependency on any previously built or privately archived OpenBar package).
+  Each architecture's Store manifest is generated from the tracked canonical
+  `Package.appxmanifest` with the reserved Store identity, framework
+  dependencies and plugin metadata preserved; `resources.pri` is generated
+  from the tracked images/notices/plugin/LICENSE and the compiled `App.xbf`
+  with all scale, target-size and alternate-form qualifiers. PDBs are built
+  and packed into per-architecture `.appxsym` symbol packages alongside the
+  `.msixbundle` in the `.msixupload`; PDBs are not placed inside the MSIX.
 - Notices updated for the .NET 10.0.16 runtime (MIT + .NET Library License +
-  third-party notices) and Windows SDK projection; Windows ML/ONNX/DirectML
-  binaries are no longer shipped. Package version `0.2.1.0` (WidBar plugin
-  version `0.2.1`); reserved Store identity and contributor identity values
-  are unchanged.
-- No aggressive trimming or Native AOT (PublishTrimmed=false); UI behavior
-  and settings schema v1 are unchanged.
+  third-party notices), the Windows SDK projection, and a distinct C#/WinRT
+  MIT attribution (`Notices\CsWinRT.LICENSE.txt`, verified against upstream
+  commit `8649ee3eeb2445ca2a36d80d878ef60b96a6c65d`). The WebView2 notice
+  mapping correctly lists only `Core.dll`, `Core.Projection.dll` and
+  `WebView2Loader.dll` (no `.winmd` ships); Windows ML/ONNX/DirectML binaries
+  are no longer shipped, with the ML license/third-party notices retained for
+  completeness only. Package version `0.2.1.0` (WidBar plugin version
+  `0.2.1`); reserved Store identity and contributor identity values are
+  unchanged.
+- No aggressive trimming or Native AOT (PublishTrimmed=false). No functional
+  or behavioral source, settings schema or runtime-cache changes (version
+  metadata bump only); UI behavior and settings schema v1 are unchanged.
 
 ## [0.2.0.0]
 

@@ -101,22 +101,26 @@ data for every launcher type.
 .\scripts\verify-package.ps1
 ```
 
-Checks the plugin id, display name, version, extension name, public folder, SDK version, manifest and generated `plugin.json`. This is not a substitute for an MSIX build.
+Checks project/plugin metadata, manifest and generated `plugin.json` consistency, the excluded/required package dependencies, publish-time lean-payload positive and negative assertions, the source-only Store build script (no baseline/private package dependency, MakeAppx/MakePri manifest and PRI generation, PDB symbol packaging), the tracked MakePri qualifier template, and the authoritative CsWinRT MIT notice bytes. This is not a substitute for an MSIX build.
 
 ## Package artifact verification
 
 ```powershell
 .\scripts\verify-package-artifact.ps1 -PackagePath <path-to-msix>
+.\scripts\verify-store-package.ps1 -Mode Store -PackagePath <path-to-msixupload>
 ```
 
-The unsigned checks cover:
+The contributor artifact checks cover:
 
 - identity, publisher, version and x64 architecture
 - `Windows.FullTrustApplication` and `runFullTrust`
 - AppExtension `com.widbar.widget`, Id `agentpulse`, Public folder
 - plugin id `com.ekin.agentpulse`, SDK generation 2, plugin version/executable
-- `Public/plugin.json`, widget exe, Core DLL, WidBar.SDK.dll, resources.pri, qualified images
-- no `AppxSignature.p7x`
+- `Public/plugin.json`, widget exe, Core DLL, WidBar.SDK.dll, resources.pri, notices (including `CsWinRT.LICENSE.txt`), qualified images, WebView2 Core/Projection/loader
+- no `AppxSignature.p7x`, no loose PDB inside the package
+- absence of excluded AI/ML/ONNX/DirectML/Search/Widgets/DWrite/Tensors payloads, every `Microsoft.Windows.AI.*.Projection.dll`, duplicate root WebView2 payloads and any `.winmd`
+
+The Store verifier additionally checks both x64 and ARM64 packages, exact 11-file `Notices\` set, three framework `PackageDependency` entries, EN-US manifest resource declaration, and the upload's two `.appxsym` symbol packages (each containing `OpenBar.Core.pdb` and `OpenBar.Widget.pdb`). `-PackagePath` is required in both modes.
 
 For a locally signed package, pass `-ExpectSigned` to verify the
 Authenticode signature, signer and `AppxSignature.p7x` instead of the unsigned

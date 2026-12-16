@@ -13,31 +13,37 @@
       PublisherDisplayName=ekinoks (architectures x64 and ARM64).
 
     For every .msix inside the artifact (the upload/bundle is unzipped
-    read-only under D:\Temp, then each inner .msix is unzipped; split
-    scale-* resource packages in the bundle get identity checks only)
-    this asserts: identity name/publisher/publisher-display-
+    read-only under the OS temp directory, then each inner .msix is
+    unzipped; split scale-* resource packages in the bundle get identity
+    checks only) this asserts: identity name/publisher/publisher-display-
     name for the mode, version 0.2.1.0, executable path
     OpenBar.Widget\OpenBar.Widget.exe, FullTrust entry point,
     AppExtension com.widbar.widget Id=agentpulse, plugin.json
-    id=com.ekin.agentpulse, runFullTrust capability, presence of
-    LICENSE.txt / ThirdPartyNotices.md / the Notices\* texts, self-contained
+    id=com.ekin.agentpulse, runFullTrust capability, the three framework
+    PackageDependency entries, EN-US manifest resource declaration, presence
+    of resources.pri, LICENSE.txt / ThirdPartyNotices.md / the exact Notices\*
+    set (11 files, including the distinct CsWinRT MIT notice), self-contained
     .NET 10 runtime config, required WinUI/WinRT/WidBar.SDK/WebView2
     components, and absence of excluded AI/ML/ONNX/DirectML/Search/Widgets/
-    DWrite/Tensors payloads (positive and negative assertions run for both
-    x64 and ARM64 packages).
+    DWrite/Tensors payloads, every Microsoft.Windows.AI.*.Projection.dll,
+    and any .winmd file (positive and negative assertions run for both x64
+    and ARM64 packages).
+
+    For Store mode the upload must contain the .msixbundle and both
+    per-architecture .appxsym symbol packages (x64 and arm64), each holding
+    OpenBar.Widget.pdb and OpenBar.Core.pdb; no loose .pdb file may be in the
+    upload or inside either MSIX.
 
     Factual REPORT lines (not pass/fail): whether a PackageDependency
     on Microsoft.WindowsAppRuntime.2 is present in each architecture
     manifest (with its attributes, plus any other PackageDependency
-    entries), whether .pdb symbol files are included in the upload /
-    bundle / each .msix, and the Authenticode/AppxSignature signing
-    status observed.
+    entries), .pdb/symbol package contents, and the Authenticode/
+    AppxSignature signing status observed.
 
     Usage:
-      scripts\verify-store-package.ps1 -Mode Store [-PackagePath <path>]
+      scripts\verify-store-package.ps1 -Mode Store -PackagePath <path.msixupload>
       scripts\verify-store-package.ps1 -Mode Contributor -PackagePath <path.msix>
-    Without -PackagePath the newest matching artifact under
-    packaging\OpenBar.Package\AppPackages is used.
+    -PackagePath is required: verification must bind to an explicit artifact.
 #>
 [CmdletBinding()]
 param(
@@ -91,6 +97,9 @@ try {
     # --- Resolve architecture .msix files inside the artifact ---
     $archMsix = @()          # @{ Path; ArchLabel }
     $outerPdbs = @()
+    $script:symPkgCount = 0
+    $script:symPdbTotal = 0
+    $seenSymArch = @()
     $ext = [System.IO.Path]::GetExtension($PackagePath).ToLowerInvariant()
     if ($ext -eq '.msix') {
         $archMsix += @{ Path = $PackagePath }
@@ -118,23 +127,31 @@ try {
         foreach ($outerFile in (Get-ChildItem $outer -File | Sort-Object Name)) {
             Report "upload contains: $($outerFile.Name) ($($outerFile.Length) bytes)"
         }
-        $script:symPkgCount = 0
-        $script:symPdbTotal = 0
-        foreach ($sym in (Get-ChildItem $outer -Recurse -Filter *.appxsym -File | Sort-Object FullName)) {
-            $symDir = Join-Path $workRoot ("sym-" + $sym.BaseName)
+        foreach ($sym in @(Get-ChildItem $outer -Recurse -Filter *.appxsym -File | Sort-Object Name)) {
+            $symDir = Join-Path $workRoot ("sym-" + [guid]::NewGuid().ToString('N'))
             Expand-ZipTo $sym.FullName $symDir
             $symPdbs = @(Get-ChildItem $symDir -Recurse -Filter *.pdb -File)
+            $symNames = @($symPdbs | ForEach-Object { $_.Name } | Sort-Object)
             $script:symPkgCount++
             $script:symPdbTotal += $symPdbs.Count
-            Report "symbol package $($sym.Name): $($symPdbs.Count) .pdb file(s): $(($symPdbs | ForEach-Object { $_.Name }) -join ', ')"
+            if ($sym.Name -match '_(x64|arm64)\.appxsym$') { $seenSymArch += $Matches[1] }
+            if ($Mode -eq 'Store') {
+                Check (($symNames -join ',') -eq 'OpenBar.Core.pdb,OpenBar.Widget.pdb') "[$($sym.Name)] holds exactly OpenBar.Core.pdb and OpenBar.Widget.pdb (actual: $($symNames -join ', '))"
+                Check (@($symPdbs | Where-Object { $_.Length -le 0 }).Count -eq 0) "[$($sym.Name)] PDB files are non-empty"
+            }
+            Report "symbol package $($sym.Name): $($symPdbs.Count) .pdb file(s): $($symNames -join ', ')"
+        }
+        if ($Mode -eq 'Store') {
+            Check ($script:symPkgCount -eq 2) "upload contains exactly two .appxsym symbol packages (actual: $script:symPkgCount)"
+            Check ($seenSymArch -contains 'x64' -and $seenSymArch -contains 'arm64') "upload symbol packages cover x64 and arm64 (found: $($seenSymArch -join ', '))"
+            foreach ($expectedSym in @('OpenBar.Package_0.2.1.0_x64.appxsym', 'OpenBar.Package_0.2.1.0_arm64.appxsym')) {
+                Check (Test-Path (Join-Path $outer $expectedSym)) "upload contains root symbol package $expectedSym"
+            }
         }
     }
     if ($Mode -eq 'Store') {
-        # The MakeAppx Store procedure publishes with DebugType=None and does
-        # not emit .appxsym packages (symbol packages are optional for Store
-        # submission). Explicitly report the observed count; no loose .pdb is
-        # allowed inside the packages (checked per architecture below).
         Report "symbol packages in upload: $script:symPkgCount (.pdb files in symbol packages: $script:symPdbTotal)"
+        Check ($outerPdbs.Count -eq 0) 'no loose .pdb files at upload/bundle level'
     }
     Check ($archMsix.Count -gt 0) 'at least one architecture .msix found inside artifact'
     Report "loose .pdb files at upload/bundle level: $($outerPdbs.Count)"
@@ -185,6 +202,10 @@ try {
             Check ($extension -ne $null -and $extension.GetAttribute('PublicFolder') -eq 'Public') "[$label] AppExtension PublicFolder is Public"
             $pluginIdNode = if ($extension) { $extension.SelectSingleNode('.//*[local-name()="WidBarPluginId"]') } else { $null }
             Check ($null -ne $pluginIdNode -and $pluginIdNode.InnerText -eq 'com.ekin.agentpulse') "[$label] manifest WidBarPluginId is com.ekin.agentpulse"
+            $sdkVersionNode = if ($extension) { $extension.SelectSingleNode('.//*[local-name()="WidBarSdkVersion"]') } else { $null }
+            Check ($null -ne $sdkVersionNode -and $sdkVersionNode.InnerText -eq '2') "[$label] manifest WidBarSdkVersion is 2"
+            $langNodes = @($manifest.SelectNodes("//*[local-name()='Resources']/*[local-name()='Resource']") | Where-Object { $_.GetAttribute('Language') -ieq 'en-US' })
+            Check ($langNodes.Count -ge 1) "[$label] manifest declares en-US Resource language"
             Check ($null -ne $plugin) "[$label] plugin.json parsed"
             if ($plugin) {
                 Check ($plugin.id -eq 'com.ekin.agentpulse') "[$label] plugin.json id is com.ekin.agentpulse (actual: $($plugin.id))"
@@ -202,10 +223,22 @@ try {
                 Check $verOk "[$label] WindowsAppRuntime.2 MinVersion >= 2.6.4.0 (actual: $minVer)"
                 Check ($wasdkDep[0].GetAttribute('Publisher') -like 'CN=Microsoft Corporation*') "[$label] WindowsAppRuntime.2 Publisher is Microsoft (actual: $($wasdkDep[0].GetAttribute('Publisher')))"
             }
+            foreach ($depExpect in @(
+                @{ Name = 'Microsoft.VCLibs.140.00.UWPDesktop'; MinVersion = '14.0.33728.0' },
+                @{ Name = 'Microsoft.VCLibs.140.00'; MinVersion = '14.0.33519.0' })) {
+                $depMatches = @($depNodes | Where-Object { $_.GetAttribute('Name') -eq $depExpect.Name })
+                Check ($depMatches.Count -eq 1) "[$label] exactly one $($depExpect.Name) PackageDependency (actual: $($depMatches.Count))"
+                if ($depMatches.Count -eq 1) {
+                    Check ($depMatches[0].GetAttribute('MinVersion') -eq $depExpect.MinVersion) "[$label] $($depExpect.Name) MinVersion is $($depExpect.MinVersion) (actual: $($depMatches[0].GetAttribute('MinVersion')))"
+                    Check ($depMatches[0].GetAttribute('Publisher') -like 'CN=Microsoft Corporation*') "[$label] $($depExpect.Name) Publisher is Microsoft (actual: $($depMatches[0].GetAttribute('Publisher')))"
+                }
+            }
+            Check ($depNodes.Count -eq 3) "[$label] manifest declares exactly three PackageDependency entries (actual: $($depNodes.Count))"
             Check (@(Get-ChildItem $unpack -Recurse -Filter *.pdb -File).Count -eq 0) "[$label] no loose .pdb inside package"
 
             foreach ($relative in @(
-                'LICENSE.txt', 'ThirdPartyNotices.md',
+                'LICENSE.txt', 'ThirdPartyNotices.md', 'resources.pri',
+                'Notices\CsWinRT.LICENSE.txt',
                 'Notices\Microsoft.WindowsAppSDK.license.txt',
                 'Notices\Microsoft.WindowsAppSDK.ML.license.txt',
                 'Notices\Microsoft.WindowsAppSDK.NOTICE.txt',
@@ -219,6 +252,25 @@ try {
                 'Public\plugin.json', 'OpenBar.Widget\OpenBar.Widget.exe')) {
                 Check (Test-Path (Join-Path $unpack $relative)) "[$label] contains $relative"
             }
+            $expectedNoticeFiles = @(
+                'CsWinRT.LICENSE.txt',
+                'Microsoft.NET.LibraryLicense.txt',
+                'Microsoft.NETCore.App.LICENSE.TXT',
+                'Microsoft.NETCore.App.ThirdPartyNotices.TXT',
+                'Microsoft.Web.WebView2.LICENSE.txt',
+                'Microsoft.Web.WebView2.NOTICE.txt',
+                'Microsoft.Windows.AI.MachineLearning.ThirdPartyNotices.txt',
+                'Microsoft.Windows.SDK.License.txt',
+                'Microsoft.WindowsAppSDK.ML.license.txt',
+                'Microsoft.WindowsAppSDK.NOTICE.txt',
+                'Microsoft.WindowsAppSDK.license.txt'
+            ) | Sort-Object
+            $actualNoticeFiles = @(Get-ChildItem (Join-Path $unpack 'Notices') -File -ErrorAction SilentlyContinue | ForEach-Object { $_.Name } | Sort-Object)
+            Check (($actualNoticeFiles -join '|') -eq ($expectedNoticeFiles -join '|')) "[$label] Notices\ set matches expected 11 files (actual count: $($actualNoticeFiles.Count))"
+            $priItem = Get-Item (Join-Path $unpack 'resources.pri') -ErrorAction SilentlyContinue
+            Check ($null -ne $priItem -and $priItem.Length -gt 0) "[$label] resources.pri is present and non-empty"
+            $csWinRtText = if (Test-Path (Join-Path $unpack 'Notices\CsWinRT.LICENSE.txt')) { Get-Content (Join-Path $unpack 'Notices\CsWinRT.LICENSE.txt') -Raw } else { '' }
+            Check ($csWinRtText -match 'MIT License' -and $csWinRtText -match 'Copyright \(c\) Microsoft Corporation') "[$label] CsWinRT.LICENSE.txt carries the distinct MIT attribution"
 
             # --- Lean payload content assertions (positive and negative, each architecture) ---
             foreach ($relative in @(
@@ -246,6 +298,12 @@ try {
                 'OpenBar.Widget\Microsoft.ML.OnnxRuntime.dll',
                 'OpenBar.Widget\Microsoft.Windows.AI.MachineLearning.dll',
                 'OpenBar.Widget\Microsoft.Windows.AI.MachineLearning.Projection.dll',
+                'OpenBar.Widget\Microsoft.Windows.AI.ContentSafety.Projection.dll',
+                'OpenBar.Widget\Microsoft.Windows.AI.Foundation.Projection.dll',
+                'OpenBar.Widget\Microsoft.Windows.AI.Imaging.Projection.dll',
+                'OpenBar.Widget\Microsoft.Windows.AI.Projection.dll',
+                'OpenBar.Widget\Microsoft.Windows.AI.Text.Projection.dll',
+                'OpenBar.Widget\Microsoft.Windows.AI.Video.Projection.dll',
                 'OpenBar.Widget\System.Numerics.Tensors.dll',
                 'OpenBar.Widget\Microsoft.Windows.Search.Projection.dll',
                 'OpenBar.Widget\Microsoft.Windows.Widgets.Projection.dll',
@@ -263,6 +321,10 @@ try {
                 'Microsoft.Windows.Widgets.Projection.dll', 'Microsoft.Graphics.Imaging.Projection.dll')) {
                 $hits = @(Get-ChildItem $unpack -Recurse -File -Filter $forbiddenName -ErrorAction SilentlyContinue)
                 Check ($hits.Count -eq 0) "[$label] no $forbiddenName anywhere in package (actual: $($hits.Count))"
+            }
+            foreach ($pattern in @('Microsoft.Windows.AI.*.Projection.dll', '*.winmd')) {
+                $hits = @(Get-ChildItem $unpack -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like $pattern })
+                Check ($hits.Count -eq 0) "[$label] no $pattern anywhere in package (actual: $($hits.Count))"
             }
             $oldRuntimeFiles = @(Get-ChildItem $unpack -Recurse -File -Filter '*_8.0.*' -ErrorAction SilentlyContinue)
             Check ($oldRuntimeFiles.Count -eq 0) "[$label] no .NET 8 runtime implementation files (actual: $($oldRuntimeFiles.Count))"

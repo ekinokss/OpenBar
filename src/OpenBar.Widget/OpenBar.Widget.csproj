@@ -64,6 +64,26 @@
            Text="Unused DWriteCore payload is present in the widget publish output." />
     <Error Condition="Exists('$(PublishDir)Microsoft.Graphics.Imaging.Projection.dll')"
            Text="Unused AI imaging projection payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.AI.ContentSafety.Projection.dll')"
+           Text="Unused Windows AI content-safety projection payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.AI.Foundation.Projection.dll')"
+           Text="Unused Windows AI foundation projection payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.AI.Imaging.Projection.dll')"
+           Text="Unused Windows AI imaging projection payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.AI.Projection.dll')"
+           Text="Unused Windows AI projection payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.AI.Text.Projection.dll')"
+           Text="Unused Windows AI text projection payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.AI.Video.Projection.dll')"
+           Text="Unused Windows AI video projection payload is present in the widget publish output." />
+    <ItemGroup>
+      <OpenBarForbiddenWinMd Include="$(PublishDir)**\*.winmd" />
+      <OpenBarForbiddenAiProjection Include="$(PublishDir)Microsoft.Windows.AI.*.Projection.dll" />
+    </ItemGroup>
+    <Error Condition="'@(OpenBarForbiddenWinMd)' != ''"
+           Text="WinMD payload is present in the widget publish output: @(OpenBarForbiddenWinMd)." />
+    <Error Condition="'@(OpenBarForbiddenAiProjection)' != ''"
+           Text="Unused Windows AI projection payload is present in the widget publish output: @(OpenBarForbiddenAiProjection)." />
     <Error Condition="!Exists('$(PublishDir)Microsoft.WinUI.dll')"
            Text="Required WinUI runtime is missing from the widget publish output." />
     <Error Condition="!Exists('$(PublishDir)Microsoft.Web.WebView2.Core.dll')"

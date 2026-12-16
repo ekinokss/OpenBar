@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MakePri configuration template for the source-only Store package build.
+  scripts/build-store-package.ps1 replaces __RESOURCES_ROOT__ and
+  __EMBED_ROOT__ with generated staging paths under obj\store and invokes
+  the Windows SDK makepri.exe with /in ekinoks.OpenBar, producing a single
+  resources.pri per architecture. No packaging/split element is present, so
+  MakePri does not split scale resources into separate package files.
+-->
+<resources targetOsVersion="10.0.0" majorVersion="1">
+  <index root="__RESOURCES_ROOT__" startIndexAt="\">
+    <default>
+      <qualifier name="Language" value="en-US" />
+      <qualifier name="Contrast" value="standard" />
+      <qualifier name="Scale" value="200" />
+      <qualifier name="HomeRegion" value="001" />
+      <qualifier name="TargetSize" value="256" />
+      <qualifier name="LayoutDirection" value="LTR" />
+      <qualifier name="AlternateForm" value="" />
+      <qualifier name="DXFeatureLevel" value="DX9" />
+      <qualifier name="Configuration" value="" />
+      <qualifier name="Platform" value="UAP" />
+    </default>
+    <indexer-config type="folder" foldernameAsQualifier="true" filenameAsQualifier="true" qualifierDelimiter="." />
+  </index>
+  <index root="__EMBED_ROOT__" startIndexAt="embed.resfiles">
+    <default>
+      <qualifier name="Language" value="en-US" />
+      <qualifier name="Contrast" value="standard" />
+      <qualifier name="Scale" value="200" />
+      <qualifier name="HomeRegion" value="001" />
+      <qualifier name="TargetSize" value="256" />
+      <qualifier name="LayoutDirection" value="LTR" />
+      <qualifier name="AlternateForm" value="" />
+      <qualifier name="DXFeatureLevel" value="DX9" />
+      <qualifier name="Configuration" value="" />
+      <qualifier name="Platform" value="UAP" />
+    </default>
+    <indexer-config type="RESFILES" qualifierDelimiter="." />
+    <indexer-config type="EMBEDFILES" />
+  </index>
+</resources>

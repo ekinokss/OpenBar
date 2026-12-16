@@ -124,11 +124,16 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
   for live data; Mock mode needs no OpenCode install
 
 **To build from source:** see [CONTRIBUTING.md](CONTRIBUTING.md) - .NET SDK
-10.0.405 (pinned in `global.json`; later 10.0.4xx patches roll forward),
-Windows SDK 10.0.26100, and Visual Studio 2022 with the Universal Windows
-Platform Build Tools workload for MSIX packaging. The Store bundle is built
-with `scripts/build-store-package.ps1` using the Windows SDK `MakeAppx`
-procedure documented in that script (no developer certificate applied).
+10.0.405 (pinned in `global.json`; later 10.0.4xx patches roll forward) and
+Windows SDK 10.0.26100 (`makeappx.exe`, `makepri.exe`, `signtool.exe`). The
+Store bundle is built source-only with `scripts/build-store-package.ps1`
+using those official Windows SDK tools: the Store manifest is generated from
+the tracked canonical manifest, `resources.pri` is generated from the tracked
+resources and compiled XAML, and PDB symbol packages are generated alongside
+the bundle (no prior OpenBar package or private archive is needed, and no
+developer certificate is applied). Visual Studio 2022 with the Universal
+Windows Platform Build Tools workload is only needed for the optional
+contributor `.wapproj` sideload build.
 
 ### WidBar dependency
 
