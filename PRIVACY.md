@@ -1,6 +1,6 @@
 # OpenBar Privacy Policy
 
-Effective date: December 14, 2026
+Effective date: December 16, 2026
 
 This page explains how OpenBar, a WidBar taskbar widget for checking local
 OpenCode session activity, handles information. OpenBar is an independent
@@ -85,13 +85,14 @@ sessions, or changes OpenCode configuration.
 
 ## Microsoft, WidBar, and OpenCode
 
-OpenBar is distributed through the Microsoft Store and runs inside the
-WidBar host. Microsoft may collect, monitor, or analyze information
-according to its own privacy policies, and WidBar and OpenCode handle
-information under their own practices. Please review the privacy
-information for Microsoft, WidBar, and OpenCode as applicable. OpenBar's
-author is not responsible for information handled by those separate
-products, or by any other third-party widget you install.
+OpenBar is planned to be distributed through the Microsoft Store and
+runs inside the WidBar host. If you obtain OpenBar through the Microsoft
+Store, Microsoft may collect, monitor, or analyze information according
+to its own privacy policies, and WidBar and OpenCode handle information
+under their own practices. Please review the privacy information for
+Microsoft, WidBar, and OpenCode as applicable. OpenBar's author is not
+responsible for information handled by those separate products, or by
+any other third-party widget you install.
 
 ## External links and contact
 
