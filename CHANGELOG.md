@@ -10,6 +10,31 @@ of the package version.
   repository). `0.1.8.1` below is the first source version published here;
   earlier entries summarize the pre-publication release history.
 
+## [0.2.1.0]
+
+- Supported runtime migration: self-contained .NET 10.0.16 LTS (pinned
+  .NET SDK 10.0.405) in place of the out-of-support .NET 8 runtime.
+- Lean distribution payload: targeted `Microsoft.WindowsAppSDK.WinUI` and
+  `Microsoft.WindowsAppSDK.Runtime` 2.6.4 references replace the umbrella
+  `Microsoft.WindowsAppSDK` meta-package. Unused AI, ML, Search, Widgets,
+  DWrite, Windows ML (`Microsoft.Windows.AI.MachineLearning`), ONNX Runtime,
+  DirectML and `System.Numerics.Tensors` assets are excluded via
+  `ExcludeAssets="all"`, with publish-time and package-verifier positive and
+  negative content assertions for x64 and ARM64. WinUI, Windows SDK/WinRT
+  projections, WidBar.SDK 2.3.0 and WebView2 components are retained.
+- Packaging: deterministic MakeAppx-based Store bundle assembly for the
+  .NET 10 SDK toolchain (same approach as the qualified WhatBar build), with
+  the accepted per-architecture Store manifest template and `resources.pri`
+  carried forward; no source, identity, plugin id, settings schema or
+  runtime-cache changes.
+- Notices updated for the .NET 10.0.16 runtime (MIT + .NET Library License +
+  third-party notices) and Windows SDK projection; Windows ML/ONNX/DirectML
+  binaries are no longer shipped. Package version `0.2.1.0` (WidBar plugin
+  version `0.2.1`); reserved Store identity and contributor identity values
+  are unchanged.
+- No aggressive trimming or Native AOT (PublishTrimmed=false); UI behavior
+  and settings schema v1 are unchanged.
+
 ## [0.2.0.0]
 
 - Product renamed from Agent Pulse to **OpenBar** ("OpenCode activity, at

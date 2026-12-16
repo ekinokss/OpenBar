@@ -12,7 +12,7 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
 }
 
 $project = Join-Path $root 'tools\OpenBar.Probe\OpenBar.Probe.csproj'
-$probeDll = Join-Path $root 'tools\OpenBar.Probe\bin\Release\net8.0\OpenBar.Probe.dll'
+$probeDll = Join-Path $root 'tools\OpenBar.Probe\bin\Release\net10.0\OpenBar.Probe.dll'
 $results = [System.Collections.Generic.List[object]]::new()
 $failures = [System.Collections.Generic.List[string]]::new()
 

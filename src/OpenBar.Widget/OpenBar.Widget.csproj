@@ -2,10 +2,14 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <!-- WidBar.SDK 2.3.0 targets net8.0; .NET 10 consumes it while the
+         widget targets the current supported .NET 10 LTS runtime. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <UseWinUI>true</UseWinUI>
     <WinUISDKReferences>false</WinUISDKReferences>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>OpenBar.Widget</RootNamespace>
     <AssemblyName>OpenBar.Widget</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -14,6 +18,7 @@
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
   </PropertyGroup>
 
@@ -22,7 +27,7 @@
     <WidBarPluginName>OpenBar</WidBarPluginName>
     <WidBarPluginDescription>OpenCode activity, at a glance.</WidBarPluginDescription>
     <WidBarPluginCategory>Developer</WidBarPluginCategory>
-    <WidBarPluginVersion>0.2.0</WidBarPluginVersion>
+    <WidBarPluginVersion>0.2.1</WidBarPluginVersion>
     <WidBarPluginPreviewWidth>136</WidBarPluginPreviewWidth>
     <WidBarPluginConfigurable>true</WidBarPluginConfigurable>
     <WidBarPluginMinHostVersion>1.0.0</WidBarPluginMinHostVersion>
@@ -32,13 +37,69 @@
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.4" />
-    <PackageReference Include="WidBar.SDK" Version="2.3.0" />
-  </ItemGroup>
+  <!-- The WindowsAppSDK meta-package still reaches the project through
+       WidBar.SDK. OpenBar does not use Windows ML, ONNX Runtime, DirectML,
+       Search, Widgets, DWrite or Tensors, so their payloads are kept out of
+       the publish output while WinUI, WebView2, WidBar.SDK and the Windows
+       App Runtime dependency remain. Assert both required and excluded files
+       at publish time (positive and negative content checks). -->
+  <Target Name="OpenBarAssertLeanPayload" AfterTargets="Publish">
+    <Error Condition="Exists('$(PublishDir)DirectML.dll')"
+           Text="Unused DirectML payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)onnxruntime.dll')"
+           Text="Unused ONNX Runtime native payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.ML.OnnxRuntime.dll')"
+           Text="Unused ONNX Runtime managed payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.AI.MachineLearning.dll')"
+           Text="Unused Windows ML payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.AI.MachineLearning.Projection.dll')"
+           Text="Unused Windows ML projection payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)System.Numerics.Tensors.dll')"
+           Text="Unused Tensors payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.Search.Projection.dll')"
+           Text="Unused Search projection payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Windows.Widgets.Projection.dll')"
+           Text="Unused Widgets projection payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)DWriteCore.dll')"
+           Text="Unused DWriteCore payload is present in the widget publish output." />
+    <Error Condition="Exists('$(PublishDir)Microsoft.Graphics.Imaging.Projection.dll')"
+           Text="Unused AI imaging projection payload is present in the widget publish output." />
+    <Error Condition="!Exists('$(PublishDir)Microsoft.WinUI.dll')"
+           Text="Required WinUI runtime is missing from the widget publish output." />
+    <Error Condition="!Exists('$(PublishDir)Microsoft.Web.WebView2.Core.dll')"
+           Text="WebView2 core runtime is missing; it is retained as a WinUI dependency." />
+    <Error Condition="!Exists('$(PublishDir)Microsoft.Windows.SDK.NET.dll')"
+           Text="Required Windows SDK projection is missing from the widget publish output." />
+    <Error Condition="!Exists('$(PublishDir)WinRT.Runtime.dll')"
+           Text="Required WinRT.Runtime.dll is missing from the widget publish output." />
+    <Error Condition="!Exists('$(PublishDir)WidBar.SDK.dll')"
+           Text="Required WidBar.SDK.dll is missing from the widget publish output." />
+    <Error Condition="!Exists('$(PublishDir)OpenBar.Core.dll')"
+           Text="OpenBar.Core.dll is missing from the widget publish output." />
+    <Error Condition="!Exists('$(PublishDir)OpenBar.Widget.runtimeconfig.json')"
+           Text="OpenBar.Widget.runtimeconfig.json is missing from the widget publish output." />
+  </Target>
 
   <ItemGroup>
     <ProjectReference Include="..\OpenBar.Core\OpenBar.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.6.4" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.6.4" />
+    <!-- WidBar.SDK still depends on the Microsoft.WindowsAppSDK meta-package.
+         OpenBar does not use Windows ML, ONNX, DirectML, Search, Windows
+         Widgets, DWrite or Tensors, so those packages are excluded from the
+         app payload. The supported WinUI/runtime graph remains, including
+         WebView2, which is a WinUI dependency. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.AI" Version="2.6.4" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.ML" Version="2.6.4" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Search" Version="2.6.4" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Widgets" Version="2.6.4" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="2.6.4" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="2.4.89" ExcludeAssets="all" />
+    <PackageReference Include="System.Numerics.Tensors" Version="9.0.0" ExcludeAssets="all" />
+    <PackageReference Include="WidBar.SDK" Version="2.3.0" />
   </ItemGroup>
 
 </Project>

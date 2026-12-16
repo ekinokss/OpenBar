@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$ExpectedPackageVersion = '0.2.0.0',
-    [string]$ExpectedPluginVersion = '0.2.0'
+    [string]$ExpectedPackageVersion = '0.2.1.0',
+    [string]$ExpectedPluginVersion = '0.2.1'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,11 +24,19 @@ $csprojPath = Join-Path $root 'src\OpenBar.Widget\OpenBar.Widget.csproj'
 $manifestPath = Join-Path $root 'packaging\OpenBar.Package\Package.appxmanifest'
 $wapprojPath = Join-Path $root 'packaging\OpenBar.Package\OpenBar.Package.wapproj'
 $pluginPath = Join-Path $root 'src\OpenBar.Widget\obj\widbar\plugin.json'
+$globalJsonPath = Join-Path $root 'global.json'
+$coreCsprojPath = Join-Path $root 'src\OpenBar.Core\OpenBar.Core.csproj'
+$testsCsprojPath = Join-Path $root 'tests\OpenBar.Core.Tests\OpenBar.Core.Tests.csproj'
+$probeCsprojPath = Join-Path $root 'tools\OpenBar.Probe\OpenBar.Probe.csproj'
 
 Check (Test-Path $csprojPath) 'widget project exists'
 Check (Test-Path $manifestPath) 'package manifest exists'
 Check (Test-Path $wapprojPath) 'packaging project exists'
 Check (Test-Path $pluginPath) 'generated plugin.json exists (build the widget first)'
+Check (Test-Path $globalJsonPath) 'global.json exists'
+Check (Test-Path $coreCsprojPath) 'core project exists'
+Check (Test-Path $testsCsprojPath) 'test project exists'
+Check (Test-Path $probeCsprojPath) 'probe project exists'
 
 if (-not (Test-Path $csprojPath) -or -not (Test-Path $manifestPath) -or -not (Test-Path $pluginPath)) {
     exit 1
@@ -94,8 +102,30 @@ foreach ($image in $images) {
 $sdkReference = Select-String -Path $csprojPath -Pattern '<PackageReference Include="WidBar.SDK" Version="2.3.0" />' -SimpleMatch
 Check ($null -ne $sdkReference) 'WidBar.SDK 2.3.0 is referenced'
 
-$winAppSdkReference = Select-String -Path $csprojPath -Pattern '<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.4" />' -SimpleMatch
-Check ($null -ne $winAppSdkReference) 'Microsoft.WindowsAppSDK 2.6.4 is referenced'
+$csprojRaw = Get-Content $csprojPath -Raw
+$globalJsonRaw = Get-Content $globalJsonPath -Raw
+Check ($globalJsonRaw -match '"version"\s*:\s*"10\.0\.405"') 'global.json pins .NET SDK 10.0.405 (supported .NET 10 LTS band)'
+Check ((Get-Content $coreCsprojPath -Raw) -match '<TargetFramework>net10\.0</TargetFramework>') 'OpenBar.Core targets net10.0'
+Check ((Get-Content $testsCsprojPath -Raw) -match '<TargetFramework>net10\.0</TargetFramework>') 'OpenBar.Core.Tests targets net10.0'
+Check ((Get-Content $probeCsprojPath -Raw) -match '<TargetFramework>net10\.0</TargetFramework>') 'OpenBar.Probe targets net10.0'
+Check ($properties['TargetFramework'] -eq 'net10.0-windows10.0.19041.0') 'widget targets net10.0-windows10.0.19041.0'
+Check ($properties['SelfContained'] -eq 'true') 'widget publish is self-contained (no external .NET prerequisite)'
+Check ($properties['PublishTrimmed'] -eq 'false') 'trimming/AOT is disabled (no aggressive trimming)'
+Check ($csprojRaw.Contains('<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.4" />') -eq $false) 'umbrella Microsoft.WindowsAppSDK meta-package is not referenced directly'
+Check ($csprojRaw.Contains('<PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.6.4" />')) 'Microsoft.WindowsAppSDK.WinUI 2.6.4 is referenced'
+Check ($csprojRaw.Contains('<PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.6.4" />')) 'Microsoft.WindowsAppSDK.Runtime 2.6.4 is referenced'
+foreach ($excluded in @(
+    '<PackageReference Include="Microsoft.WindowsAppSDK.AI" Version="2.6.4" ExcludeAssets="all" />',
+    '<PackageReference Include="Microsoft.WindowsAppSDK.ML" Version="2.6.4" ExcludeAssets="all" />',
+    '<PackageReference Include="Microsoft.WindowsAppSDK.Search" Version="2.6.4" ExcludeAssets="all" />',
+    '<PackageReference Include="Microsoft.WindowsAppSDK.Widgets" Version="2.6.4" ExcludeAssets="all" />',
+    '<PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="2.6.4" ExcludeAssets="all" />',
+    '<PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="2.4.89" ExcludeAssets="all" />',
+    '<PackageReference Include="System.Numerics.Tensors" Version="9.0.0" ExcludeAssets="all" />')) {
+    $pkgName = [regex]::Match($excluded, 'Include="([^"]+)"').Groups[1].Value
+    Check ($csprojRaw.Contains($excluded)) "$pkgName is excluded from assets"
+}
+Check ($csprojRaw.Contains('<Target Name="OpenBarAssertLeanPayload" AfterTargets="Publish">')) 'publish-time positive/negative lean payload assertions are present'
 
 Write-Host ''
 if ($failures.Count -eq 0) {

@@ -16,11 +16,15 @@
     read-only under D:\Temp, then each inner .msix is unzipped; split
     scale-* resource packages in the bundle get identity checks only)
     this asserts: identity name/publisher/publisher-display-
-    name for the mode, version 0.2.0.0, executable path
+    name for the mode, version 0.2.1.0, executable path
     OpenBar.Widget\OpenBar.Widget.exe, FullTrust entry point,
     AppExtension com.widbar.widget Id=agentpulse, plugin.json
-    id=com.ekin.agentpulse, runFullTrust capability, and presence of
-    LICENSE.txt / ThirdPartyNotices.md / the Notices\*.txt texts.
+    id=com.ekin.agentpulse, runFullTrust capability, presence of
+    LICENSE.txt / ThirdPartyNotices.md / the Notices\* texts, self-contained
+    .NET 10 runtime config, required WinUI/WinRT/WidBar.SDK/WebView2
+    components, and absence of excluded AI/ML/ONNX/DirectML/Search/Widgets/
+    DWrite/Tensors payloads (positive and negative assertions run for both
+    x64 and ARM64 packages).
 
     Factual REPORT lines (not pass/fail): whether a PackageDependency
     on Microsoft.WindowsAppRuntime.2 is present in each architecture
@@ -40,6 +44,7 @@ param(
     [ValidateSet('Contributor', 'Store')]
     [string]$Mode = 'Store',
     [string]$PackagePath,
+    [string]$ExpectedRuntimeVersion = '10.0.16',
     [switch]$KeepUnpacked
 )
 
@@ -125,8 +130,11 @@ try {
         }
     }
     if ($Mode -eq 'Store') {
-        Check ($script:symPkgCount -eq 2) "exactly 2 symbol packages in upload (x64+arm64; actual: $script:symPkgCount)"
-        Check ($script:symPdbTotal -ge 2) "symbol packages contain .pdb files (actual total: $script:symPdbTotal)"
+        # The MakeAppx Store procedure publishes with DebugType=None and does
+        # not emit .appxsym packages (symbol packages are optional for Store
+        # submission). Explicitly report the observed count; no loose .pdb is
+        # allowed inside the packages (checked per architecture below).
+        Report "symbol packages in upload: $script:symPkgCount (.pdb files in symbol packages: $script:symPdbTotal)"
     }
     Check ($archMsix.Count -gt 0) 'at least one architecture .msix found inside artifact'
     Report "loose .pdb files at upload/bundle level: $($outerPdbs.Count)"
@@ -167,7 +175,7 @@ try {
         Check ($identity.Name -ne $otherName) "[$label] Identity Name is NOT the other mode's ($otherName)"
         Check ($identity.Publisher -eq $expected.Publisher) "[$label] Publisher is $($expected.Publisher) (actual: $($identity.Publisher))"
         Check ($publisherDisplayName -eq $expected.PublisherDisplayName) "[$label] PublisherDisplayName is $($expected.PublisherDisplayName) (actual: $publisherDisplayName)"
-        Check ($identity.Version -eq '0.2.0.0') "[$label] version is 0.2.0.0 (actual: $($identity.Version))"
+        Check ($identity.Version -eq '0.2.1.0') "[$label] version is 0.2.1.0 (actual: $($identity.Version))"
         if (-not $isResource) {
             Check ($application.Executable -eq 'OpenBar.Widget\OpenBar.Widget.exe') "[$label] executable is OpenBar.Widget\OpenBar.Widget.exe (actual: $($application.Executable))"
             Check ($application.EntryPoint -eq 'Windows.FullTrustApplication') "[$label] entry point is Windows.FullTrustApplication"
@@ -180,7 +188,7 @@ try {
             Check ($null -ne $plugin) "[$label] plugin.json parsed"
             if ($plugin) {
                 Check ($plugin.id -eq 'com.ekin.agentpulse') "[$label] plugin.json id is com.ekin.agentpulse (actual: $($plugin.id))"
-                Check ($plugin.version -eq '0.2.0') "[$label] plugin.json version is 0.2.0 (actual: $($plugin.version))"
+                Check ($plugin.version -eq '0.2.1') "[$label] plugin.json version is 0.2.1 (actual: $($plugin.version))"
                 Check ($plugin.executable -eq 'OpenBar.Widget.exe') "[$label] plugin.json executable is OpenBar.Widget.exe"
             }
 
@@ -206,9 +214,75 @@ try {
                 'Notices\Microsoft.Web.WebView2.NOTICE.txt',
                 'Notices\Microsoft.NETCore.App.LICENSE.TXT',
                 'Notices\Microsoft.NETCore.App.ThirdPartyNotices.TXT',
+                'Notices\Microsoft.NET.LibraryLicense.txt',
+                'Notices\Microsoft.Windows.SDK.License.txt',
                 'Public\plugin.json', 'OpenBar.Widget\OpenBar.Widget.exe')) {
                 Check (Test-Path (Join-Path $unpack $relative)) "[$label] contains $relative"
             }
+
+            # --- Lean payload content assertions (positive and negative, each architecture) ---
+            foreach ($relative in @(
+                'OpenBar.Widget\Microsoft.WinUI.dll',
+                'OpenBar.Widget\Microsoft.Windows.SDK.NET.dll',
+                'OpenBar.Widget\WinRT.Runtime.dll',
+                'OpenBar.Widget\Microsoft.Web.WebView2.Core.dll',
+                'OpenBar.Widget\Microsoft.Web.WebView2.Core.Projection.dll',
+                'OpenBar.Widget\WebView2Loader.dll',
+                'OpenBar.Widget\Microsoft.WindowsAppRuntime.Bootstrap.dll',
+                'OpenBar.Widget\Microsoft.WindowsAppRuntime.Bootstrap.Net.dll',
+                'OpenBar.Widget\WidBar.SDK.dll',
+                'OpenBar.Widget\OpenBar.Core.dll',
+                'OpenBar.Widget\coreclr.dll',
+                'OpenBar.Widget\System.Private.CoreLib.dll',
+                'OpenBar.Widget\hostfxr.dll',
+                'OpenBar.Widget\hostpolicy.dll',
+                'OpenBar.Widget\OpenBar.Widget.deps.json',
+                'OpenBar.Widget\OpenBar.Widget.runtimeconfig.json')) {
+                Check (Test-Path (Join-Path $unpack $relative)) "[$label] required component present: $relative"
+            }
+            foreach ($relative in @(
+                'OpenBar.Widget\DirectML.dll',
+                'OpenBar.Widget\onnxruntime.dll',
+                'OpenBar.Widget\Microsoft.ML.OnnxRuntime.dll',
+                'OpenBar.Widget\Microsoft.Windows.AI.MachineLearning.dll',
+                'OpenBar.Widget\Microsoft.Windows.AI.MachineLearning.Projection.dll',
+                'OpenBar.Widget\System.Numerics.Tensors.dll',
+                'OpenBar.Widget\Microsoft.Windows.Search.Projection.dll',
+                'OpenBar.Widget\Microsoft.Windows.Widgets.Projection.dll',
+                'OpenBar.Widget\DWriteCore.dll',
+                'OpenBar.Widget\Microsoft.Graphics.Imaging.Projection.dll',
+                'Microsoft.Web.WebView2.Core.dll',
+                'Microsoft.Web.WebView2.Core.Projection.dll',
+                'Microsoft.Web.WebView2.Core.winmd')) {
+                Check (-not (Test-Path (Join-Path $unpack $relative))) "[$label] excluded or duplicate payload absent: $relative"
+            }
+            foreach ($forbiddenName in @(
+                'DirectML.dll', 'onnxruntime.dll', 'Microsoft.ML.OnnxRuntime.dll',
+                'Microsoft.Windows.AI.MachineLearning.dll', 'System.Numerics.Tensors.dll',
+                'DWriteCore.dll', 'Microsoft.Windows.Search.Projection.dll',
+                'Microsoft.Windows.Widgets.Projection.dll', 'Microsoft.Graphics.Imaging.Projection.dll')) {
+                $hits = @(Get-ChildItem $unpack -Recurse -File -Filter $forbiddenName -ErrorAction SilentlyContinue)
+                Check ($hits.Count -eq 0) "[$label] no $forbiddenName anywhere in package (actual: $($hits.Count))"
+            }
+            $oldRuntimeFiles = @(Get-ChildItem $unpack -Recurse -File -Filter '*_8.0.*' -ErrorAction SilentlyContinue)
+            Check ($oldRuntimeFiles.Count -eq 0) "[$label] no .NET 8 runtime implementation files (actual: $($oldRuntimeFiles.Count))"
+
+            $runtimeConfigPath = Join-Path $unpack 'OpenBar.Widget\OpenBar.Widget.runtimeconfig.json'
+            if (Test-Path $runtimeConfigPath) {
+                $runtimeConfig = Get-Content $runtimeConfigPath -Raw | ConvertFrom-Json
+                $tfm = $runtimeConfig.runtimeOptions.tfm
+                $included = @($runtimeConfig.runtimeOptions.includedFrameworks)
+                $netCore = @($included | Where-Object { $_.name -eq 'Microsoft.NETCore.App' })
+                Check ($tfm -eq 'net10.0') "[$label] runtimeconfig targets net10.0 (actual: $tfm)"
+                Check ($netCore.Count -eq 1) "[$label] runtimeconfig declares included Microsoft.NETCore.App framework (actual: $($netCore.Count))"
+                if ($netCore.Count -eq 1) {
+                    Check ($netCore[0].version -eq $ExpectedRuntimeVersion) "[$label] self-contained .NET runtime version is $ExpectedRuntimeVersion (actual: $($netCore[0].version))"
+                }
+                Report "[$label] runtimeconfig: tfm=$tfm included=$(($included | ForEach-Object { "$($_.name)=$($_.version)" }) -join ', ')"
+            }
+            $fileCount = @(Get-ChildItem $unpack -Recurse -File).Count
+            $totalBytes = (Get-ChildItem $unpack -Recurse -File | Measure-Object Length -Sum).Sum
+            Report "[$label] unpacked inventory: $fileCount files, $totalBytes bytes"
         }
 
         # --- Factual reports (no speculation, not pass/fail) ---

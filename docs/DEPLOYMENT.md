@@ -31,7 +31,7 @@ certificate subject.
 
 To build and package:
 
-- .NET SDK 8.0.427 (see `global.json`)
+- .NET SDK 10.0.405 (see `global.json`)
 - Windows SDK 10.0.26100
 - Visual Studio 2022 (Build Tools edition suffices) with the **Universal
   Windows Platform Build Tools** workload — provides MSBuild and the

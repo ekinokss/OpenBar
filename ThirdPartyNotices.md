@@ -3,7 +3,8 @@
 OpenBar is an independent project. It is not affiliated with or endorsed
 by WidBar, Microsoft, or OpenCode. Components below are governed by their
 own licenses; this file collects the required notices for source and binary
-distribution.
+distribution. It is a technical notice inventory, not legal advice or a legal
+clearance.
 
 ## WidBar widget template
 
@@ -75,12 +76,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Microsoft Windows App SDK 2.6.4 (and Windows ML)
+## Microsoft Windows App SDK 2.6.4
 
-`Microsoft.WindowsAppSDK` 2.6.4, its subpackages, and
-`Microsoft.Windows.AI.MachineLearning` 2.4.89 are **not** MIT-licensed. The
-NuGet binaries are governed by the Microsoft Software License Terms shipped
-in each package (`license.txt`). Redistribution of the packaged
+`Microsoft.WindowsAppSDK` 2.6.4 is **not** MIT-licensed. The NuGet binaries
+are governed by the Microsoft Software License Terms shipped in each package
+(`license.txt`); the license and notice texts are carried inside the package
+under `Notices\Microsoft.WindowsAppSDK.license.txt` and
+`Notices\Microsoft.WindowsAppSDK.NOTICE.txt`. Redistribution of the packaged
 distributable code is permitted under Section 3 of those terms, including:
 
 > Any files that are binplaced with your application by the WindowsAppSDK
@@ -92,9 +94,7 @@ terms that protect the code and Microsoft at least as much as the license;
 and indemnifying Microsoft — and the restrictions in §3c (no implied
 Microsoft endorsement; no source-disclosure relicensing of Microsoft code)
 and §4c (Microsoft/supplier notices in the software must not be removed,
-minimized, blocked, or modified). The Windows ML packages add §1d for
-third-party materials (including the ONNX Runtime components they bundle),
-under their own licenses.
+minimized, blocked, or modified).
 
 The upstream Windows App SDK *source* is MIT-licensed
 (https://github.com/microsoft/windowsappsdk); that upstream license does not
@@ -103,28 +103,26 @@ rights in their components; nothing in OpenBar's own license relicenses
 Microsoft code, and no trademarks may be used to suggest Microsoft
 endorsement.
 
-`Microsoft.Windows.SDK.NET.dll` (shipped from the Windows SDK .NET ref pack)
-is likewise governed by the Microsoft Windows SDK terms, not by MIT.
+OpenBar builds against the targeted `Microsoft.WindowsAppSDK.WinUI` 2.6.4 and
+`Microsoft.WindowsAppSDK.Runtime` 2.6.4 packages, with the unused
+`Microsoft.WindowsAppSDK.AI`, `.ML`, `.Search`, `.Widgets`, `.DWrite`,
+`Microsoft.Windows.AI.MachineLearning` 2.4.89 and `System.Numerics.Tensors`
+9.0.0 packages excluded from the application payload through
+`ExcludeAssets="all"` (plus publish-time negative content assertions). The
+trimmed package therefore distributes the Windows App SDK WinUI/Windows App
+Runtime binplaced files but **no** Windows ML, ONNX Runtime, DirectML, Search,
+Windows Widgets, DWrite or Tensors binaries. `Notices\Microsoft.WindowsAppSDK.ML.license.txt`
+and `Notices\Microsoft.Windows.AI.MachineLearning.ThirdPartyNotices.txt` are
+retained for completeness only; no binaries governed by them are shipped.
 
-For binary recipients, the complete license texts and notice files are
-carried inside the package under `Notices\` (WindowsAppSDK and ML license
-files, the WindowsAppSDK `NOTICE.txt`, and the Windows ML
-`ThirdPartyNotices.txt`), copied verbatim from the packages listed in the
-build (Microsoft.WindowsAppSDK 2.6.4,
-Microsoft.Windows.AI.MachineLearning 2.4.89); the nuget.org copies are the
-provenance origin. Binary packages also carry this project's own `LICENSE`;
-a separate binary terms document is not yet included (its adoption is
-pending maintainer approval). The project MIT license applies to
-project-authored source code and does not relicense Microsoft components.
+## Microsoft WebView2 1.0.3719.77
 
-## Microsoft.Web.WebView2 1.0.3719.77
-
-`Microsoft.Web.WebView2` 1.0.3719.77 (loader and Core libraries; the
-Evergreen runtime itself is provided by the OS/Edge and is not shipped) is
-distributed under the BSD 3-Clause License. This project does not call
-WebView2 APIs directly; the components ship as part of the WindowsAppSDK
-closure. The package license and notice files are carried verbatim inside
-binary packages under `Notices\`; the license text is:
+`Microsoft.Web.WebView2` 1.0.3719.77 (loader and Core libraries; the Evergreen
+runtime itself is provided by the OS/Edge and is not shipped) is distributed
+under the BSD 3-Clause License. This project does not call WebView2 APIs
+directly; the components ship as part of the WinUI/Windows App SDK closure.
+The package license and notice files are carried verbatim inside binary
+packages under `Notices\`; the license text is:
 
 ```text
 Copyright (C) Microsoft Corporation. All rights reserved.
@@ -161,15 +159,36 @@ BSD 3-Clause — Antlr3.Runtime 3.5.2-rc1 and StringTemplate4 4.0.9-rc1
 (both © 2011 The ANTLR Project) — reproduced verbatim in the carried
 `Notices\Microsoft.Web.WebView2.NOTICE.txt` file.
 
+## Windows SDK projection
+
+`Microsoft.Windows.SDK.NET.dll` and `WinRT.Runtime.dll` (from the
+`Microsoft.Windows.SDK.NET.Ref` targeting pack used by the build) are
+redistributed under the Microsoft Windows SDK terms, not under the project
+MIT license. The Windows SDK license text is carried as
+`Notices\Microsoft.Windows.SDK.License.txt`. `WinRT.Runtime.dll` is the
+C#/WinRT runtime; its source repository is MIT-licensed, but the shipped
+binary comes from the Windows SDK targeting pack and is listed in the
+Windows SDK REDIST list, so the Windows SDK terms are retained for the binary
+while MIT attribution for the C#/WinRT source is retained here.
+
 ## .NET runtime and libraries
 
-The self-contained .NET runtime pack (version 8.0.33, as shipped) and the
-MIT-licensed .NET Foundation libraries consumed by this project
-(`System.Numerics.Tensors` 9.0.0) are distributed under the MIT License
-(© .NET Foundation and Contributors). The runtime pack's full
-`THIRD-PARTY-NOTICES.TXT` is carried inside binary packages as
-`Notices\Microsoft.NETCore.App.ThirdPartyNotices.TXT`;
-its license text is:
+OpenBar 0.2.1.0 is a self-contained .NET 10.0.16 build (runtime pack
+`Microsoft.NETCore.App.Runtime` 10.0.16, current .NET 10 LTS patch). The
+.NET Windows distribution is **mixed-licensed**, not all MIT:
+
+- Most .NET runtime files are under the MIT License; the runtime pack's MIT
+  license text is carried as `Notices\Microsoft.NETCore.App.LICENSE.TXT` and
+  the full `THIRD-PARTY-NOTICES.TXT` is carried as
+  `Notices\Microsoft.NETCore.App.ThirdPartyNotices.TXT`.
+- `coreclr.dll`, `Microsoft.DiaSymReader.Native.amd64.dll` (arm64 variant on
+  ARM64), WPF native files and single-file runtime hosts are under the
+  Microsoft .NET Library License; that text is carried as
+  `Notices\Microsoft.NET.LibraryLicense.txt`. The exact .NET 10.0.16
+  distribution text contains no unmodified-code indemnity exception.
+- The MIT license notice for the .NET Foundation and Contributors (`© .NET
+  Foundation and Contributors`, MIT) is reproduced below; the full
+  third-party notices are in the carried `THIRD-PARTY-NOTICES.TXT`.
 
 ```text
 The MIT License (MIT)
@@ -196,6 +215,24 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Licensing mapping summary (technical input, not legal clearance)
+
+| Component | Version | In the Store package | License treatment |
+| --- | --- | --- | --- |
+| Windows App SDK (WinUI / Windows App Runtime binplaced files) | 2.6.4 | Yes — WinUI, base/foundation/interactive-experiences projections and native runtime files | Microsoft Software License Terms (Windows App SDK); redistribution requires significant primary functionality, protective end-user terms and publisher indemnity to Microsoft. |
+| Windows App Runtime / VCLibs | 2.6.4 / 14.0.x | Framework package dependencies only | Supplied by the Microsoft Store/Windows; not distributed inside the MSIX. |
+| .NET runtime | 10.0.16 | Yes — self-contained runtime files (`OpenBar.Widget\`) | Mixed MIT and Microsoft .NET Library License for `coreclr`, DiaSymReader and runtime hosts; exact 10.0.16 texts carried. |
+| Windows SDK projection | 10.0.19041.57 | Yes — `Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll` | Microsoft Windows SDK License (text carried); C#/WinRT source MIT attribution retained. |
+| WebView2 SDK/loader | 1.0.3719.77 | Yes — Core/projection/winmd and loader, as a WinUI dependency | BSD 3-Clause; notice carried. The WebView2 Runtime is a Windows/system component and is not included. |
+| Windows App SDK AI / ML / Search / Widgets / DWrite; Windows ML; System.Numerics.Tensors | 2.6.4 / 2.4.89 / 9.0.0 | **No** — excluded from the payload | Notices retained for completeness only (`Microsoft.WindowsAppSDK.ML.license.txt`, `Microsoft.Windows.AI.MachineLearning.ThirdPartyNotices.txt`); no binaries shipped. |
+| OpenBar, WidBar.SDK | 0.2.1 / 2.3.0 | Yes | MIT (project `LICENSE.txt` and `ThirdPartyNotices.md`). |
+
+The trimmed package reduces redistributed Microsoft binaries (no ONNX
+Runtime, DirectML, Windows ML, Search, Widgets, DWrite or Tensors payloads),
+but it still redistributes Windows App SDK, WebView2, Windows SDK projection
+and .NET runtime binaries. Those terms therefore still apply; trimming is
+not a legal clearance.
 
 ## Fonts and glyphs (not redistributed)
 

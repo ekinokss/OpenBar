@@ -43,7 +43,7 @@ public sealed class OpenBarPlugin :
 
     public override string Name => "OpenBar";
 
-    public override string Version => "0.2.0";
+    public override string Version => "0.2.1";
 
     public override int PreviewLogicalWidth =>
         _settings.Density == DisplayDensity.Compact ? 136 : 176;

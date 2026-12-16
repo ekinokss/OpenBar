@@ -20,7 +20,7 @@ OpenCode configuration.
 > release is currently available (a Store release is planned). Build from
 > source and sign the package locally with your own certificate if you
 > want to install it (see [Installation](#installation)). This source
-> snapshot is package version `0.2.0.0` (WidBar plugin version `0.2.0`).
+> snapshot is package version `0.2.1.0` (WidBar plugin version `0.2.1`).
 
 Repository: <https://github.com/ekinokss/OpenBar>
 
@@ -123,10 +123,12 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
 - [OpenCode](https://opencode.ai) CLI on PATH (or set its path in settings)
   for live data; Mock mode needs no OpenCode install
 
-**To build from source:** see [CONTRIBUTING.md](CONTRIBUTING.md) — .NET SDK
-8.0.427 (pinned in `global.json`; later 8.0.4xx patches roll forward),
+**To build from source:** see [CONTRIBUTING.md](CONTRIBUTING.md) - .NET SDK
+10.0.405 (pinned in `global.json`; later 10.0.4xx patches roll forward),
 Windows SDK 10.0.26100, and Visual Studio 2022 with the Universal Windows
-Platform Build Tools workload for MSIX packaging.
+Platform Build Tools workload for MSIX packaging. The Store bundle is built
+with `scripts/build-store-package.ps1` using the Windows SDK `MakeAppx`
+procedure documented in that script (no developer certificate applied).
 
 ### WidBar dependency
 

@@ -18,7 +18,7 @@ Runtime (to *use* the widget):
 
 Building from source:
 
-- .NET SDK 8.0.427 (see `global.json`; later 8.0.4xx patches roll forward)
+- .NET SDK 10.0.405 (see `global.json`; later 10.0.4xx patches roll forward)
 - Windows SDK 10.0.26100 including the targeting pack
 - Visual Studio 2022 (Build Tools edition is sufficient) with the
   **Universal Windows Platform Build Tools** workload — only needed to produce

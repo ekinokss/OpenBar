@@ -46,7 +46,7 @@ The build generates `src\OpenBar.Widget\obj\widbar\plugin.json`:
   "name": "OpenBar",
   "description": "OpenCode activity, at a glance.",
   "category": "Developer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minHostVersion": "1.0.0",
   "executable": "OpenBar.Widget.exe",
   "previewWidth": 136,

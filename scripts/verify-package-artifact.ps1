@@ -62,7 +62,7 @@ try {
     }
     Check ($identity.Name -eq 'Ekin.AgentPulse.Widget') 'identity name is Ekin.AgentPulse.Widget'
     Check ($identity.Publisher -eq 'CN=AgentPulse Development') 'publisher placeholder is present'
-    Check ($identity.Version -eq '0.2.0.0') 'version is 0.2.0.0'
+    Check ($identity.Version -eq '0.2.1.0') 'version is 0.2.1.0'
     Check ($identity.ProcessorArchitecture -eq 'x64') 'architecture is x64'
     Check ($application.Executable -eq 'OpenBar.Widget\OpenBar.Widget.exe') 'application executable path is correct'
     Check ($application.EntryPoint -eq 'Windows.FullTrustApplication') 'entry point is Windows.FullTrustApplication'
@@ -74,7 +74,7 @@ try {
     Check ($extensionSdk -eq '2') 'manifest WidBar SDK generation is 2'
     Check ($plugin.id -eq 'com.ekin.agentpulse') 'plugin.json id matches'
     Check ($plugin.name -eq 'OpenBar') 'plugin.json name matches'
-    Check ($plugin.version -eq '0.2.0') 'plugin.json version matches'
+    Check ($plugin.version -eq '0.2.1') 'plugin.json version matches'
     Check ($plugin.executable -eq 'OpenBar.Widget.exe') 'plugin.json executable matches assembly name'
 
     foreach ($relative in @(
@@ -83,10 +83,28 @@ try {
         'OpenBar.Widget\OpenBar.Core.dll',
         'OpenBar.Widget\WidBar.SDK.dll',
         'OpenBar.Widget\OpenBar.Widget.deps.json',
+        'OpenBar.Widget\OpenBar.Widget.runtimeconfig.json',
+        'OpenBar.Widget\Microsoft.WinUI.dll',
+        'OpenBar.Widget\Microsoft.Windows.SDK.NET.dll',
+        'OpenBar.Widget\WinRT.Runtime.dll',
+        'OpenBar.Widget\Microsoft.Web.WebView2.Core.dll',
+        'OpenBar.Widget\coreclr.dll',
         'resources.pri',
         'Images\StoreLogo.scale-100.png',
         'Images\AppIcon.scale-100.png')) {
         Check (Test-Path (Join-Path $unpack $relative)) "package contains $relative"
+    }
+    foreach ($relative in @(
+        'OpenBar.Widget\DirectML.dll',
+        'OpenBar.Widget\onnxruntime.dll',
+        'OpenBar.Widget\Microsoft.ML.OnnxRuntime.dll',
+        'OpenBar.Widget\Microsoft.Windows.AI.MachineLearning.dll',
+        'OpenBar.Widget\System.Numerics.Tensors.dll',
+        'OpenBar.Widget\DWriteCore.dll',
+        'OpenBar.Widget\Microsoft.Windows.Search.Projection.dll',
+        'OpenBar.Widget\Microsoft.Windows.Widgets.Projection.dll',
+        'OpenBar.Widget\Microsoft.Graphics.Imaging.Projection.dll')) {
+        Check (-not (Test-Path (Join-Path $unpack $relative))) "excluded payload is absent: $relative"
     }
 }
 finally {

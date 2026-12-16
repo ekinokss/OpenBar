@@ -34,7 +34,7 @@
     <ProjectGuid>{9C3E7A41-2B64-4F8D-9E15-6A7B8C0D1E2F}</ProjectGuid>
     <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
     <TargetPlatformMinVersion>10.0.22621.0</TargetPlatformMinVersion>
-    <AssetTargetFallback>net8.0-windows$(TargetPlatformVersion);$(AssetTargetFallback)</AssetTargetFallback>
+    <AssetTargetFallback>net10.0-windows10.0.19041.0;$(AssetTargetFallback)</AssetTargetFallback>
     <DefaultLanguage>en-US</DefaultLanguage>
     <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
     <EntryPointProjectUniqueName>..\..\src\OpenBar.Widget\OpenBar.Widget.csproj</EntryPointProjectUniqueName>
@@ -89,6 +89,12 @@
     <Content Include="Notices\Microsoft.NETCore.App.THIRD-PARTY-NOTICES.TXT">
       <!-- Link name avoids hyphen-qualifier PRI249 resolution warnings. -->
       <Link>Notices\Microsoft.NETCore.App.ThirdPartyNotices.TXT</Link>
+    </Content>
+    <Content Include="Notices\Microsoft.NET.LibraryLicense.txt">
+      <Link>Notices\Microsoft.NET.LibraryLicense.txt</Link>
+    </Content>
+    <Content Include="Notices\Microsoft.Windows.SDK.License.txt">
+      <Link>Notices\Microsoft.Windows.SDK.License.txt</Link>
     </Content>
     <Content Include="Images\*.png" />
   </ItemGroup>
