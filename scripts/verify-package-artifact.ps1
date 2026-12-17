@@ -62,7 +62,7 @@ try {
     }
     Check ($identity.Name -eq 'Ekin.AgentPulse.Widget') 'identity name is Ekin.AgentPulse.Widget'
     Check ($identity.Publisher -eq 'CN=AgentPulse Development') 'publisher placeholder is present'
-    Check ($identity.Version -eq '0.2.1.0') 'version is 0.2.1.0'
+    Check ($identity.Version -eq '0.2.2.0') 'version is 0.2.2.0'
     Check ($identity.ProcessorArchitecture -eq 'x64') 'architecture is x64'
     Check ($application.Executable -eq 'OpenBar.Widget\OpenBar.Widget.exe') 'application executable path is correct'
     Check ($application.EntryPoint -eq 'Windows.FullTrustApplication') 'entry point is Windows.FullTrustApplication'
@@ -74,7 +74,7 @@ try {
     Check ($extensionSdk -eq '2') 'manifest WidBar SDK generation is 2'
     Check ($plugin.id -eq 'com.ekin.agentpulse') 'plugin.json id matches'
     Check ($plugin.name -eq 'OpenBar') 'plugin.json name matches'
-    Check ($plugin.version -eq '0.2.1') 'plugin.json version matches'
+    Check ($plugin.version -eq '0.2.2') 'plugin.json version matches'
     Check ($plugin.executable -eq 'OpenBar.Widget.exe') 'plugin.json executable matches assembly name'
 
     foreach ($relative in @(

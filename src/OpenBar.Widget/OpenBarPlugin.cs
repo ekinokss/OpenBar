@@ -22,6 +22,7 @@ public sealed class OpenBarPlugin :
     IWidgetFlyoutLifecycle
 {
     private OpenBarSettings _settings = new();
+    private HiddenSessionStore _hiddenStore = new(null);
     private OpenBarLease? _lease;
     private OpenCodeCliTransportLease? _openCodeLease;
     private CancellationTokenSource? _lifetimeCts;
@@ -43,7 +44,7 @@ public sealed class OpenBarPlugin :
 
     public override string Name => "OpenBar";
 
-    public override string Version => "0.2.1";
+    public override string Version => "0.2.2";
 
     public override int PreviewLogicalWidth =>
         _settings.Density == DisplayDensity.Compact ? 136 : 176;
@@ -55,6 +56,17 @@ public sealed class OpenBarPlugin :
     public override async Task InitializeAsync(IWidgetContext context)
     {
         _settings = OpenBarSettings.FromJson(context.SettingsJson);
+        _hiddenStore = new HiddenSessionStore(context.DataDirectory, WidgetLog.Write);
+        var loadedHiddenStore = _hiddenStore.Load();
+        if (!loadedHiddenStore && !_hiddenStore.HasPersistedFile && _settings.HiddenSessions.Count > 0)
+        {
+            // Migrate hidden records mirrored in Host settings JSON only when no
+            // sidecar file exists yet. An existing corrupt sidecar must not be
+            // resurrected from a potentially stale settings mirror.
+            _hiddenStore.Hide(_settings.HiddenSessions);
+        }
+
+        SyncHiddenSettings();
         await base.InitializeAsync(context);
 
         _dispatcher = DispatcherQueue.GetForCurrentThread();
@@ -84,6 +96,7 @@ public sealed class OpenBarPlugin :
             MarkSessionReadAsync,
             DiscoverUnreadAsync,
             MarkAllReadAsync,
+            HideSessions,
             () => !string.IsNullOrWhiteSpace(_settings.ProjectFilter),
             _spinner ??= new ActivitySpinnerDriver(
                 _dispatcher ?? DispatcherQueue.GetForCurrentThread()));
@@ -95,13 +108,17 @@ public sealed class OpenBarPlugin :
     public UIElement? CreateSettingsContent(IWidgetSettingsContext context)
     {
         var draft = OpenBarSettings.FromJson(context.SettingsJson);
-        return new SettingsView(draft, context);
+        draft.HiddenSessions = _hiddenStore.Snapshot().ToList();
+        return new SettingsView(draft, context, _hiddenStore, OnSettingsHiddenSessionsChanged);
     }
 
     public override void OnSettingsDraftChanged(string settingsJson)
     {
         var previous = _settings;
         _settings = OpenBarSettings.FromJson(settingsJson);
+        // The per-instance hidden-session store is authoritative for immediate
+        // flyout/restore behavior; host settings JSON carries a mirror only.
+        SyncHiddenSettings();
 
         if (previous.Density != _settings.Density)
         {
@@ -372,7 +389,63 @@ public sealed class OpenBarPlugin :
             ? Task.FromResult(UnreadDiscoveryResult.Failed(
                 "Bulk discovery is unavailable.",
                 TimeSpan.Zero))
-            : discovery.DiscoverAsync(cancellationToken);
+            : DiscoverUnreadCoreAsync(discovery, cancellationToken);
+    }
+
+    private async Task<UnreadDiscoveryResult> DiscoverUnreadCoreAsync(
+        OpenCodeUnreadDiscoveryService discovery,
+        CancellationToken cancellationToken)
+    {
+        var result = await discovery.DiscoverAsync(cancellationToken);
+        if (!result.Succeeded)
+        {
+            return result;
+        }
+
+        // Hidden sessions are excluded before confirmation and before any
+        // bulk mark-read write; discovery itself remains read-only and complete.
+        var hiddenIds = _hiddenStore.Snapshot().Select(entry => entry.SessionId);
+        return HiddenSessionPolicy.FilterDiscovery(result, hiddenIds);
+    }
+
+    private int HideSessions(IReadOnlyList<AgentSession> sessions)
+    {
+        if (sessions is null || sessions.Count == 0)
+        {
+            return 0;
+        }
+
+        var hiddenAt = DateTimeOffset.UtcNow;
+        var records = sessions
+            .Where(session => !string.IsNullOrWhiteSpace(session.Id))
+            .Select(session => HiddenSessionPolicy.CreateManualRecord(session, hiddenAt))
+            .ToList();
+        if (records.Count == 0)
+        {
+            return 0;
+        }
+
+        var changed = _hiddenStore.Hide(records);
+        if (changed > 0)
+        {
+            SyncHiddenSettings();
+            PublishState();
+            Context?.RequestPreviewRefresh();
+        }
+
+        return changed;
+    }
+
+    private void OnSettingsHiddenSessionsChanged()
+    {
+        SyncHiddenSettings();
+        PublishState();
+        Context?.RequestPreviewRefresh();
+    }
+
+    private void SyncHiddenSettings()
+    {
+        _settings.HiddenSessions = _hiddenStore.Snapshot().ToList();
     }
 
     private async Task<BulkMarkReadResult> MarkAllReadAsync(
@@ -430,6 +503,14 @@ public sealed class OpenBarPlugin :
 
     private async Task<SessionMarkReadResult> MarkSessionReadAsync(AgentSession session)
     {
+        if (_hiddenStore.IsHidden(session.Id))
+        {
+            return new SessionMarkReadResult(
+                SessionMarkReadStatus.NoCompletion,
+                "This session is hidden in OpenBar. Restore it from Settings before marking it read.",
+                session.Id);
+        }
+
         var service = _markRead;
         if (service is null || session.IdleAt is not { } observedIdle)
         {
@@ -568,8 +649,17 @@ public sealed class OpenBarPlugin :
         }
     }
 
-    private PulseViewState BuildState() =>
-        OpenBarStateBuilder.Build(_latest, _settings, DateTimeOffset.UtcNow, _notifications);
+    private PulseViewState BuildState()
+    {
+        var state = OpenBarStateBuilder.Build(_latest, _settings, DateTimeOffset.UtcNow, _notifications);
+        if (state.AutoRestoredSessionIds.Count > 0)
+        {
+            _hiddenStore.RemoveMany(state.AutoRestoredSessionIds);
+            SyncHiddenSettings();
+        }
+
+        return state;
+    }
 
     private static bool ProviderConfigurationChanged(OpenBarSettings previous, OpenBarSettings current) =>
         previous.Provider != current.Provider

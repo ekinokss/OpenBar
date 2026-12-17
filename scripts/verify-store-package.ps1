@@ -16,7 +16,7 @@
     read-only under the OS temp directory, then each inner .msix is
     unzipped; split scale-* resource packages in the bundle get identity
     checks only) this asserts: identity name/publisher/publisher-display-
-    name for the mode, version 0.2.1.0, executable path
+    name for the mode, version 0.2.2.0, executable path
     OpenBar.Widget\OpenBar.Widget.exe, FullTrust entry point,
     AppExtension com.widbar.widget Id=agentpulse, plugin.json
     id=com.ekin.agentpulse, runFullTrust capability, the three framework
@@ -144,7 +144,7 @@ try {
         if ($Mode -eq 'Store') {
             Check ($script:symPkgCount -eq 2) "upload contains exactly two .appxsym symbol packages (actual: $script:symPkgCount)"
             Check ($seenSymArch -contains 'x64' -and $seenSymArch -contains 'arm64') "upload symbol packages cover x64 and arm64 (found: $($seenSymArch -join ', '))"
-            foreach ($expectedSym in @('OpenBar.Package_0.2.1.0_x64.appxsym', 'OpenBar.Package_0.2.1.0_arm64.appxsym')) {
+            foreach ($expectedSym in @('OpenBar.Package_0.2.2.0_x64.appxsym', 'OpenBar.Package_0.2.2.0_arm64.appxsym')) {
                 Check (Test-Path (Join-Path $outer $expectedSym)) "upload contains root symbol package $expectedSym"
             }
         }
@@ -192,7 +192,7 @@ try {
         Check ($identity.Name -ne $otherName) "[$label] Identity Name is NOT the other mode's ($otherName)"
         Check ($identity.Publisher -eq $expected.Publisher) "[$label] Publisher is $($expected.Publisher) (actual: $($identity.Publisher))"
         Check ($publisherDisplayName -eq $expected.PublisherDisplayName) "[$label] PublisherDisplayName is $($expected.PublisherDisplayName) (actual: $publisherDisplayName)"
-        Check ($identity.Version -eq '0.2.1.0') "[$label] version is 0.2.1.0 (actual: $($identity.Version))"
+        Check ($identity.Version -eq '0.2.2.0') "[$label] version is 0.2.2.0 (actual: $($identity.Version))"
         if (-not $isResource) {
             Check ($application.Executable -eq 'OpenBar.Widget\OpenBar.Widget.exe') "[$label] executable is OpenBar.Widget\OpenBar.Widget.exe (actual: $($application.Executable))"
             Check ($application.EntryPoint -eq 'Windows.FullTrustApplication') "[$label] entry point is Windows.FullTrustApplication"
@@ -209,7 +209,7 @@ try {
             Check ($null -ne $plugin) "[$label] plugin.json parsed"
             if ($plugin) {
                 Check ($plugin.id -eq 'com.ekin.agentpulse') "[$label] plugin.json id is com.ekin.agentpulse (actual: $($plugin.id))"
-                Check ($plugin.version -eq '0.2.1') "[$label] plugin.json version is 0.2.1 (actual: $($plugin.version))"
+                Check ($plugin.version -eq '0.2.2') "[$label] plugin.json version is 0.2.2 (actual: $($plugin.version))"
                 Check ($plugin.executable -eq 'OpenBar.Widget.exe') "[$label] plugin.json executable is OpenBar.Widget.exe"
             }
 

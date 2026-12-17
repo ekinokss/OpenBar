@@ -6,8 +6,8 @@
 WidBar host
   └─ OpenBar.Widget (WinUI 3, one plugin object per taskbar copy)
        ├─ PreviewView        compact, static taskbar surface
-       ├─ FlyoutView         read-only session tree and health
-       ├─ SettingsView       per-instance JSON settings
+       ├─ FlyoutView         read-only session tree, local hide entry points and health
+       ├─ SettingsView       per-instance JSON settings + Hidden sessions restore
        └─ IActivityProvider  mock or OpenCode
             ├─ MockActivityProvider
             └─ OpenCodeCliProvider
@@ -32,7 +32,8 @@ WidBar host
 5. A snapshot is published to the plugin on a background thread.
 6. The plugin marshals to the WinUI dispatcher and calls the pure `OpenBarStateBuilder`.
 7. The preview updates; the flyout updates only while visible.
-8. `DisposeAsync` detaches events, cancels the lifetime token, releases the transport lease and disposes the provider. The warm cache is retained for the next widget start; stale cache files are pruned by age/size.
+8. Hide/restore actions update the per-instance `HiddenSessionStore` (persisted to `hidden-sessions.json` in WidBar's DataDirectory and mirrored in settings JSON) and immediately rebuild the preview/flyout state without a transport refresh. Auto-reappearance removes idle-hidden records when the next snapshot shows active or attention state.
+9. `DisposeAsync` detaches events, cancels the lifetime token, releases the transport lease and disposes the provider. The warm cache is retained for the next widget start; stale cache files are pruned by age/size.
 
 ## State model
 
@@ -59,6 +60,39 @@ WidBar host
 - marks data stale when the last successful refresh exceeds the threshold
 - keeps last-known rows when disconnected but marks the feed offline
 - propagates coverage and tree-depth truncation to the presentation layer
+
+`OpenBarSettings` schema v2 adds `HiddenSessions` (normalized `HiddenSession`
+records: stable session id, bounded title/project metadata, `HiddenWhileIdle`
+and `HiddenAt`). Schema v1 JSON migrates without losing any existing settings;
+the hidden list starts empty.
+
+`HiddenSessionStore` is the authoritative per-instance runtime store. It
+persists immediately to `%DATA_DIRECTORY%\hidden-sessions.json` with
+write-temp-then-move semantics; missing/corrupt files load safely as empty.
+If the sidecar is missing, the plugin seeds it from the settings JSON mirror;
+a corrupt existing sidecar is not reseeded from the mirror. The mirror is
+updated whenever a settings change or restore is saved through the settings
+dialog (immediate sidecar mutation plus pending settings draft update).
+`HiddenSessionPolicy` centralizes pure visibility rules:
+
+- **Excluded from attention:** hidden sessions and non-exempt descendants of a
+  hidden ancestor are excluded before visibility, grouping, counters, unread
+  state, alert priority, unverified coverage ids, and pulse relevance. Polling
+  and notification tracking continue unchanged in the shared hub.
+- **Parent/subagent rule:** descendants of a hidden ancestor that are active
+  (running outside attention) or require attention (confirmed/unverified
+  request or awaiting-attention status) remain visible and surface as orphan
+  roots; all other descendants are concealed with the hidden parent. Hidden
+  ancestors are never re-added as context rows.
+- **Auto-reappearance:** a record with `HiddenWhileIdle=true` (status Idle
+  with no attention at hide time) is lifted and removed from the store when
+  the session is active or requires attention on a later build. Records hidden
+  while active, waiting, finished or failed remain hidden until restored.
+- **Mark-read isolation:** `UnreadDiscoveryResult.Candidates` are filtered
+  against hidden ids before confirmation and bulk writes; individual mark-read
+  guards against hidden sessions. Visible sessions keep existing behavior.
+- **Bulk hide:** **Hide idle sessions** selects only visible rows with status
+  Idle and no attention, recording `HiddenWhileIdle=true`.
 
 ## Threading and lifecycle
 
@@ -113,4 +147,5 @@ The preview root is transparent and does not paint the taskbar background.
   and a child-only minimal config (`plugin: []`). It is not the product default.
 - Process output is capped at 4 MB; stderr is drained for diagnostics but never logged raw.
 - No transcript, message body or permission payload is parsed; only session metadata, outcome and permission session ids.
+- Hidden-session persistence stores only stable session id, bounded title/project text, the hidden-while-idle flag and timestamp; it never writes to OpenCode or sends hidden metadata anywhere.
 - Session enumeration is bounded to 300 newest rows; active-detail reads are capped at 10 per refresh; attention scope is reported instead of assumed global.

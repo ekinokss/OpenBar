@@ -53,6 +53,13 @@ public sealed record AttentionCandidateSelection(
     /// </summary>
     public IReadOnlySet<string> ExpiredSessionIds { get; init; } =
         new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Session ids not selected for checking because of the candidate bound.
+    /// They are counted as skipped without querying them.
+    /// </summary>
+    public IReadOnlySet<string> SkippedSessionIds { get; init; } =
+        new HashSet<string>(StringComparer.Ordinal);
 }
 
 /// <summary>
@@ -109,6 +116,10 @@ public sealed record OpenCodeAttentionQueryResult(
 
     /// <summary>Distinct session ids whose attention check failed this pass.</summary>
     public IReadOnlySet<string> FailedSessionIds { get; init; } =
+        new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>Session ids skipped because of the candidate bound or backoff.</summary>
+    public IReadOnlySet<string> SkippedSessionIds { get; init; } =
         new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>True when this result carries structured verification sets.</summary>
@@ -323,6 +334,13 @@ public static class OpenCodeAttentionCandidateSelector
         }
 
         var skipped = Math.Max(0, candidates.Count - selectedAccumulators.Count);
+        var selectedIdSet = selectedAccumulators
+            .Select(candidate => candidate.SessionId)
+            .ToHashSet(StringComparer.Ordinal);
+        var skippedIds = candidates.Values
+            .Select(candidate => candidate.SessionId)
+            .Where(id => !selectedIdSet.Contains(id))
+            .ToHashSet(StringComparer.Ordinal);
         var selected = selectedAccumulators
             .Select(candidate => new AttentionCandidate(
                 candidate.SessionId,
@@ -339,6 +357,7 @@ public static class OpenCodeAttentionCandidateSelector
         {
             ActiveCandidates = activeOrdered.Count,
             ActiveRotation = effectiveRotation,
+            SkippedSessionIds = skippedIds,
         };
     }
 
@@ -681,6 +700,7 @@ public sealed class OpenCodeAttentionMonitor
             FormResolvedSessionIds = formResolvedIds,
             ExpiredSessionIds = expired,
             FailedSessionIds = failedSessionIds,
+            SkippedSessionIds = selection.SkippedSessionIds,
             PermissionCandidates = permissionCandidates,
             FormOnlyCandidates = formOnlyCandidates,
             PermissionAdmissionBlocked = permissionAdmissionBlocked,
@@ -1133,6 +1153,9 @@ public sealed class OpenCodeAttentionMonitor
             VerifiedPendingSessionIds = new HashSet<string>(StringComparer.Ordinal),
             FormResolvedSessionIds = new HashSet<string>(StringComparer.Ordinal),
             ExpiredSessionIds = expired,
+            SkippedSessionIds = selection.SkippedSessionIds
+                .Concat(selection.Candidates.Select(candidate => candidate.SessionId))
+                .ToHashSet(StringComparer.Ordinal),
             PermissionCandidates = selection.Candidates.Count(
                 candidate => candidate.PermissionEligible),
             FormOnlyCandidates = selection.Candidates.Count(

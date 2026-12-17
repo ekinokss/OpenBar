@@ -27,7 +27,7 @@
     <WidBarPluginName>OpenBar</WidBarPluginName>
     <WidBarPluginDescription>OpenCode activity, at a glance.</WidBarPluginDescription>
     <WidBarPluginCategory>Developer</WidBarPluginCategory>
-    <WidBarPluginVersion>0.2.1</WidBarPluginVersion>
+    <WidBarPluginVersion>0.2.2</WidBarPluginVersion>
     <WidBarPluginPreviewWidth>136</WidBarPluginPreviewWidth>
     <WidBarPluginConfigurable>true</WidBarPluginConfigurable>
     <WidBarPluginMinHostVersion>1.0.0</WidBarPluginMinHostVersion>

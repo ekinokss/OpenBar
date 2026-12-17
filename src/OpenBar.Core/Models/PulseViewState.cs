@@ -70,6 +70,21 @@ public sealed record PulseViewState
 
     public int IdleCount { get; init; }
 
+    /// <summary>
+    /// Sessions currently hidden in this instance (after any idle-hide
+    /// auto-reappearance). Hidden sessions are excluded from every count above.
+    /// </summary>
+    public int HiddenSessionCount { get; init; }
+
+    /// <summary>Visible idle sessions eligible for the bulk Hide idle sessions action.</summary>
+    public int HideableIdleCount { get; init; }
+
+    /// <summary>
+    /// Hidden-while-idle records that became active or require attention during
+    /// this build and must be removed from the instance's hidden store.
+    /// </summary>
+    public IReadOnlyList<string> AutoRestoredSessionIds { get; init; } = Array.Empty<string>();
+
     /// <summary>All completed sessions known to the snapshot, including expired ones.</summary>
     public int CompletedCount { get; init; }
 
@@ -115,12 +130,24 @@ public sealed record PulseViewState
 
     public int AttentionChecked => Coverage.AttentionChecked;
 
-    public int AttentionUnverified => Coverage.AttentionUnverified;
-
     /// <summary>Retained requests dropped by the unverified horizon this pass.</summary>
-    public int ExpiredAttention => Coverage.ExpiredAttention;
+    public int ExpiredAttention => VisibleExpiredAttention ?? Coverage.ExpiredAttention;
 
-    public bool HasExpiredAttention => Coverage.ExpiredAttention > 0;
+    /// <summary>
+    /// Coverage unverified count minus hidden sessions whose ids are known;
+    /// null falls back to <see cref="AgentSnapshotCoverage.AttentionUnverified"/>.
+    /// </summary>
+    public int? VisibleAttentionUnverified { get; init; }
+
+    public int AttentionUnverified => VisibleAttentionUnverified ?? Coverage.AttentionUnverified;
+
+    /// <summary>
+    /// Expired retained-request count minus hidden sessions whose ids are known;
+    /// null falls back to <see cref="AgentSnapshotCoverage.ExpiredAttention"/>.
+    /// </summary>
+    public int? VisibleExpiredAttention { get; init; }
+
+    public bool HasExpiredAttention => ExpiredAttention > 0;
 
     public int AttentionProjects => Coverage.AttentionProjects;
 

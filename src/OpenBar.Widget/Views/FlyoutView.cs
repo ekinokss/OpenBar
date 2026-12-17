@@ -40,6 +40,7 @@ public sealed class FlyoutView : Grid
     private readonly TextBlock _finishedValue;
     private readonly InfoBar _banner;
     private readonly TextBlock _bulkLabel;
+    private readonly Button _hideIdleButton;
     private readonly Button _markAllPersistentButton;
     private readonly StackPanel _list;
     private readonly StackPanel _footerStack;
@@ -50,9 +51,11 @@ public sealed class FlyoutView : Grid
     private readonly Func<AgentSession, Task<SessionMarkReadResult>> _markRead;
     private readonly Func<CancellationToken, Task<UnreadDiscoveryResult>> _discover;
     private readonly Func<UnreadDiscoveryResult, IProgress<BulkMarkReadProgress>, CancellationToken, Task<BulkMarkReadResult>> _markAllRead;
+    private readonly Func<IReadOnlyList<AgentSession>, int> _hideSessions;
     private readonly Func<bool> _projectFilterActive;
     private readonly ActivitySpinnerDriver _spinner;
     private readonly HashSet<string> _markingRead = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _hoveredRowIds = new(StringComparer.Ordinal);
     private readonly List<TextBlock> _spinnerTargets = new();
     private PulseViewState? _lastState;
     private bool _refreshing;
@@ -64,6 +67,7 @@ public sealed class FlyoutView : Grid
         Func<AgentSession, Task<SessionMarkReadResult>> markRead,
         Func<CancellationToken, Task<UnreadDiscoveryResult>> discover,
         Func<UnreadDiscoveryResult, IProgress<BulkMarkReadProgress>, CancellationToken, Task<BulkMarkReadResult>> markAllRead,
+        Func<IReadOnlyList<AgentSession>, int> hideSessions,
         Func<bool> projectFilterActive,
         ActivitySpinnerDriver spinner)
     {
@@ -71,6 +75,7 @@ public sealed class FlyoutView : Grid
         _markRead = markRead ?? throw new ArgumentNullException(nameof(markRead));
         _discover = discover ?? throw new ArgumentNullException(nameof(discover));
         _markAllRead = markAllRead ?? throw new ArgumentNullException(nameof(markAllRead));
+        _hideSessions = hideSessions ?? throw new ArgumentNullException(nameof(hideSessions));
         _projectFilterActive = projectFilterActive ?? throw new ArgumentNullException(nameof(projectFilterActive));
         _spinner = spinner ?? throw new ArgumentNullException(nameof(spinner));
 
@@ -217,6 +222,36 @@ public sealed class FlyoutView : Grid
             "Discover all unread successful root completions across projects. A confirmation is required. Pending questions and permissions are not answered.");
         _markAllPersistentButton.Click += async (_, _) => await StartBulkAsync();
 
+        _hideIdleButton = new Button
+        {
+            Content = "Hide idle sessions",
+            FontSize = 11,
+            Padding = new Thickness(10, 4, 10, 4),
+            MinHeight = DesignTokens.ButtonMinHeight,
+            CornerRadius = new CornerRadius(DesignTokens.RadiusSmall),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Right,
+        };
+        AutomationProperties.SetAutomationId(_hideIdleButton, "hide-idle-sessions");
+        AutomationProperties.SetName(_hideIdleButton, "Hide idle sessions");
+        AutomationProperties.SetHelpText(
+            _hideIdleButton,
+            "Hides visible idle sessions in OpenBar only. OpenCode sessions are never changed. Restore hidden sessions from Settings.");
+        ToolTipService.SetToolTip(
+            _hideIdleButton,
+            "Hide visible idle sessions in OpenBar only. OpenCode is unchanged; restore them from Settings.");
+        _hideIdleButton.Click += (_, _) => HideIdleSessions();
+
+        var bulkActions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = DesignTokens.ControlSpacing,
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Right,
+        };
+        bulkActions.Children.Add(_hideIdleButton);
+        bulkActions.Children.Add(_markAllPersistentButton);
+
         var bulkRow = new Grid
         {
             Margin = new Thickness(DesignTokens.PageHorizontalMargin, 8, DesignTokens.PageHorizontalMargin, 0),
@@ -225,8 +260,8 @@ public sealed class FlyoutView : Grid
         bulkRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         bulkRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         bulkRow.Children.Add(_bulkLabel);
-        Grid.SetColumn(_markAllPersistentButton, 1);
-        bulkRow.Children.Add(_markAllPersistentButton);
+        Grid.SetColumn(bulkActions, 1);
+        bulkRow.Children.Add(bulkActions);
         Children.Add(bulkRow);
         Grid.SetRow(bulkRow, 2);
 
@@ -408,6 +443,9 @@ public sealed class FlyoutView : Grid
                 : string.Empty;
         _markAllPersistentButton.Content = _bulkRunning ? "Marking…" : "Mark all read";
         _markAllPersistentButton.IsEnabled = !(state.IsDisconnected || _bulkRunning || _markingRead.Count > 0);
+        _hideIdleButton.IsEnabled = state.HideableIdleCount > 0
+            && !_bulkRunning
+            && _markingRead.Count == 0;
         var lowerBoundSuffix = state.SessionsTruncated || state.MissingActiveSessions > 0 ? "+" : string.Empty;
         AutomationProperties.SetName(
             _activeCell,
@@ -664,9 +702,21 @@ public sealed class FlyoutView : Grid
     {
         _list.Children.Clear();
         _spinnerTargets.Clear();
+        var renderedIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var group in state.Groups.Concat(state.EarlierUnread))
+        {
+            renderedIds.Add(group.Root.Id);
+            foreach (var child in group.Children)
+            {
+                renderedIds.Add(child.Session.Id);
+            }
+        }
+
+        _hoveredRowIds.RemoveWhere(id => !renderedIds.Contains(id));
 
         if (state.Groups.Count == 0 && state.EarlierUnread.Count == 0)
         {
+            var hasHidden = state.HiddenSessionCount > 0;
             var empty = new StackPanel
             {
                 Spacing = 3,
@@ -674,14 +724,22 @@ public sealed class FlyoutView : Grid
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
             empty.Children.Add(ViewHelpers.Text(
-                state.IsDisconnected ? "No OpenCode connection" : "No current activity",
+                state.IsDisconnected
+                    ? "No OpenCode connection"
+                    : hasHidden
+                        ? "No visible sessions"
+                        : "No current activity",
                 14,
                 semibold: true,
                 brushKey: "TextFillColorPrimaryBrush"));
             empty.Children.Add(ViewHelpers.Text(
                 state.IsDisconnected
                     ? "Start OpenCode or set its CLI path in OpenBar settings."
-                    : "No active, waiting or recently finished sessions.",
+                    : hasHidden
+                        ? (state.HiddenSessionCount == 1
+                            ? "1 session is hidden in OpenBar. Restore it from Settings."
+                            : $"{state.HiddenSessionCount} sessions are hidden in OpenBar. Restore them from Settings.")
+                        : "No active, waiting or recently finished sessions.",
                 11,
                 brushKey: "TextFillColorSecondaryBrush"));
             _list.Children.Add(empty);
@@ -964,10 +1022,15 @@ public sealed class FlyoutView : Grid
     private Grid BuildRootRow(SessionGroup group)
     {
         var session = group.Root;
-        var row = new Grid { ColumnSpacing = 8 };
+        var row = new Grid
+        {
+            ColumnSpacing = 8,
+            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0)),
+        };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        AttachHideContextMenu(row, session);
 
         var (indicator, spinner) = ViewHelpers.StatusIndicator(session, _lastState?.IsStale ?? false);
         if (spinner is not null)
@@ -1035,7 +1098,17 @@ public sealed class FlyoutView : Grid
             10,
             brushKey: "TextFillColorSecondaryBrush");
         time.HorizontalAlignment = HorizontalAlignment.Right;
-        trailing.Children.Add(time);
+        time.VerticalAlignment = VerticalAlignment.Center;
+        var trailingTop = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            HorizontalAlignment = HorizontalAlignment.Right,
+        };
+        trailingTop.Children.Add(time);
+        var hideButton = BuildHideButton(session);
+        trailingTop.Children.Add(hideButton);
+        trailing.Children.Add(trailingTop);
 
         if (IsMarkReadEligible(session))
         {
@@ -1044,6 +1117,7 @@ public sealed class FlyoutView : Grid
 
         Grid.SetColumn(trailing, 2);
         row.Children.Add(trailing);
+        WireHideButtonHover(row, hideButton, session.Id);
 
         return row;
     }
@@ -1055,11 +1129,13 @@ public sealed class FlyoutView : Grid
         {
             ColumnSpacing = 5,
             Margin = new Thickness(DesignTokens.ChildIndent + Math.Max(0, child.Depth - 1) * DesignTokens.ChildDepthIndent, 2, 0, 0),
+            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0)),
         };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        AttachHideContextMenu(row, session);
 
         var branch = ViewHelpers.Text("↳", 11, brushKey: "TextFillColorTertiaryBrush");
         branch.VerticalAlignment = VerticalAlignment.Top;
@@ -1111,12 +1187,169 @@ public sealed class FlyoutView : Grid
             TimeAgo.Format(ActivityTimestamp(session), DateTimeOffset.UtcNow),
             10,
             brushKey: "TextFillColorSecondaryBrush");
-        time.VerticalAlignment = VerticalAlignment.Top;
-        time.Margin = new Thickness(0, 1, 0, 0);
-        Grid.SetColumn(time, 3);
-        row.Children.Add(time);
+        time.VerticalAlignment = VerticalAlignment.Center;
+        var trailing = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
+        trailing.Children.Add(time);
+        var childHideButton = BuildHideButton(session);
+        trailing.Children.Add(childHideButton);
+        Grid.SetColumn(trailing, 3);
+        row.Children.Add(trailing);
+        WireHideButtonHover(row, childHideButton, session.Id);
 
         return row;
+    }
+
+    private void HideSession(AgentSession session)
+    {
+        if (_bulkRunning || _markingRead.Count > 0)
+        {
+            ShowActionStatus(
+                "Wait for the current read operation to finish before hiding a session.",
+                "SystemFillColorCautionBrush");
+            return;
+        }
+
+        _hoveredRowIds.Remove(session.Id);
+        var hidden = _hideSessions(new[] { session });
+        if (hidden > 0)
+        {
+            ShowActionStatus(
+                "Hidden in OpenBar only. Restore it from Settings.",
+                "TextFillColorSecondaryBrush");
+        }
+    }
+
+    private void HideIdleSessions()
+    {
+        if (_bulkRunning || _markingRead.Count > 0)
+        {
+            ShowActionStatus(
+                "Wait for the current read operation to finish before hiding sessions.",
+                "SystemFillColorCautionBrush");
+            return;
+        }
+
+        var idle = _lastState is null
+            ? Array.Empty<AgentSession>()
+            : HiddenSessionPolicy.HideableIdleSessions(_lastState);
+        if (idle.Count == 0)
+        {
+            ShowActionStatus("No visible idle sessions to hide.", "TextFillColorSecondaryBrush");
+            Reapply();
+            return;
+        }
+
+        foreach (var session in idle)
+        {
+            _hoveredRowIds.Remove(session.Id);
+        }
+
+        var hidden = _hideSessions(idle);
+        if (hidden > 0)
+        {
+            ShowActionStatus(
+                hidden == 1
+                    ? "1 idle session hidden in OpenBar only. Restore it from Settings."
+                    : $"{hidden} idle sessions hidden in OpenBar only. Restore them from Settings.",
+                "TextFillColorSecondaryBrush");
+        }
+    }
+
+    private Button BuildHideButton(AgentSession session)
+    {
+        var button = new Button
+        {
+            Content = "Hide",
+            FontSize = 10.5,
+            Padding = new Thickness(6, 2, 6, 2),
+            MinWidth = 36,
+            MinHeight = 24,
+            CornerRadius = new CornerRadius(4),
+            Background = null,
+            BorderThickness = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Opacity = 0,
+        };
+        ViewHelpers.UseBrush(button, Control.ForegroundProperty, "TextFillColorSecondaryBrush");
+        ToolTipService.SetToolTip(
+            button,
+            "Hide this session in OpenBar only. The OpenCode session is unchanged; restore it from Settings.");
+        AutomationProperties.SetAutomationId(button, "hide-session-" + session.Id);
+        AutomationProperties.SetName(button, $"Hide {session.Title}");
+        AutomationProperties.SetHelpText(
+            button,
+            "Hides this row locally from OpenBar and its counts. It does not modify, stop, archive or delete the OpenCode session. Restore hidden sessions from Settings.");
+        button.Click += (_, _) => HideSession(session);
+        return button;
+    }
+
+    private void WireHideButtonHover(Grid row, Button button, string sessionId)
+    {
+        void RefreshVisibility()
+        {
+            var show = _hoveredRowIds.Contains(sessionId)
+                || button.FocusState != FocusState.Unfocused;
+            button.Opacity = show ? 1 : 0;
+        }
+
+        void ShowHover()
+        {
+            _hoveredRowIds.Add(sessionId);
+            RefreshVisibility();
+        }
+
+        void HideIfOutside(PointerRoutedEventArgs args)
+        {
+            try
+            {
+                var position = args.GetCurrentPoint(row).Position;
+                if (position.X >= 0
+                    && position.Y >= 0
+                    && position.X <= row.ActualWidth
+                    && position.Y <= row.ActualHeight)
+                {
+                    return;
+                }
+            }
+            catch
+            {
+            }
+
+            _hoveredRowIds.Remove(sessionId);
+            RefreshVisibility();
+        }
+
+        foreach (var element in Descendants(row))
+        {
+            element.PointerEntered += (_, _) => ShowHover();
+            element.PointerMoved += (_, _) => ShowHover();
+            element.PointerExited += (_, args) => HideIfOutside(args);
+            element.PointerCanceled += (_, args) => HideIfOutside(args);
+        }
+
+        button.GotFocus += (_, _) => RefreshVisibility();
+        button.LostFocus += (_, _) => RefreshVisibility();
+        RefreshVisibility();
+    }
+
+    private void AttachHideContextMenu(FrameworkElement row, AgentSession session)
+    {
+        var item = new MenuFlyoutItem
+        {
+            Text = "Hide session",
+        };
+        AutomationProperties.SetAutomationId(item, "hide-session-menu-" + session.Id);
+        AutomationProperties.SetName(item, $"Hide {session.Title}");
+        item.Click += (_, _) => HideSession(session);
+        var menu = new MenuFlyout();
+        menu.Items.Add(item);
+        row.ContextFlyout = menu;
     }
 
     private static bool IsMarkReadEligible(AgentSession session) =>
@@ -1184,6 +1417,7 @@ public sealed class FlyoutView : Grid
         // _markingRead guard above makes repeat clicks a no-op.
         button.Content = "Marking…";
         _markAllPersistentButton.IsEnabled = false;
+        _hideIdleButton.IsEnabled = false;
         ShowActionStatus("Marking read in OpenCode…", "TextFillColorSecondaryBrush");
 
         try

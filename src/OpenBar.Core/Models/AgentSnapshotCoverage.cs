@@ -98,6 +98,14 @@ public sealed record AgentSnapshotCoverage
     public IReadOnlySet<string> AttentionFailedSessionIds { get; init; } =
         new HashSet<string>(StringComparer.Ordinal);
 
+    /// <summary>Distinct session ids skipped by the candidate bound or backoff.</summary>
+    public IReadOnlySet<string> AttentionSkippedSessionIds { get; init; } =
+        new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>Distinct session ids whose retained requests expired this pass.</summary>
+    public IReadOnlySet<string> ExpiredAttentionSessionIds { get; init; } =
+        new HashSet<string>(StringComparer.Ordinal);
+
     public string? ServiceVersion { get; init; }
 
     public bool AttentionAvailable => AttentionScope != CoverageScope.Unknown && !AttentionFailed;

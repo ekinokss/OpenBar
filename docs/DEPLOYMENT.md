@@ -141,7 +141,7 @@ archive, or Visual Studio installation is needed:
 - Output (unsigned; Store re-signs):
 
 ```text
-packaging\OpenBar.Package\obj\store\artifacts\OpenBar.Package_0.2.1.0_x64_arm64_bundle.msixupload
+packaging\OpenBar.Package\obj\store\artifacts\OpenBar.Package_0.2.2.0_x64_arm64_bundle.msixupload
 ```
 
 ## Create and trust a personal signing certificate
@@ -208,12 +208,16 @@ whether WidBar itself autostarts is your own preference.
   over the existing package with `Add-AppxPackage -Path <new-msix>`. Same
   identity/publisher preserves WidBar placements and settings.
 - **Rollback:** install the previous signed MSIX with
-  `Add-AppxPackage -Path <previous-msix> -ForceUpdateFromAnyVersion`
-  (Windows otherwise refuses to install an older version over a newer one);
-  the previous package must be signed with the same publisher certificate
+  `Add-AppxPackage -Path <previous-msix> -ForceUpdateFromAnyVersion`;
+  Windows otherwise refuses to install an older version over a newer one. The
+  previous package must be signed with the same publisher certificate
   subject. Settings written by a newer build remain schema-compatible with
-  older builds of this series; if you need a clean slate, remove the widget
-  from the WidBar layout and delete its per-instance settings via WidBar.
+  older builds of this series (0.2.1 ignores the extra `HiddenSessions`
+  property while preserving all other values); if you need a clean slate,
+  remove the widget from the WidBar layout and delete its per-instance
+  settings via WidBar. Per-instance hidden-session state lives in
+  `hidden-sessions.json` in the widget instance data directory; restoring all
+  sessions or removing the widget clears it from use.
 - **Uninstall completely:** remove the widget from the WidBar layout, then
   `Get-AppxPackage -Name Ekin.AgentPulse.Widget | Remove-AppxPackage`.
   The app-owned runtime cache under

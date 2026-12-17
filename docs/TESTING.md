@@ -12,7 +12,7 @@ The suite covers:
 | --- | --- |
 | Settings | defaults, malformed JSON, round-trip, clamping, enum fallback |
 | State builder | active/running/subagent/attention/failed/idle/completed/unknown counts, grouping, depth cap, orphan and duplicate rows |
-| Visibility | hide idle while keeping active parents, archived filtering, project filtering |
+| Visibility | hide idle while keeping active parents, archived filtering, project filtering, local session hide/restore persistence, auto-reappearance, parent/subagent hide edges, bulk mark-read exclusion |
 | Health | stale threshold from last success, disconnected last-known rows, attention availability/partial scope |
 | Mapping | session metadata, parent/child, completed/unknown states, pagination cursor, coverage, malformed JSON |
 | Provider | bounded cursor pages, active detail fetch, session/active/permission/info failures, cancellation, independent instances, startup recycle |
@@ -46,13 +46,28 @@ The build generates `src\OpenBar.Widget\obj\widbar\plugin.json`:
   "name": "OpenBar",
   "description": "OpenCode activity, at a glance.",
   "category": "Developer",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "minHostVersion": "1.0.0",
   "executable": "OpenBar.Widget.exe",
   "previewWidth": 136,
   "configurable": true
 }
 ```
+
+`SessionVisibilityTests` covers focused session-hiding regressions:
+
+- individual hide removes rows and counters immediately;
+- bulk hide idle selection excludes active/attention/hidden rows;
+- hidden-while-idle auto-reappearance on active or attention transitions;
+- records hidden while active stay hidden until restored;
+- hiding a parent keeps active/attention subagents visible as orphan roots and
+  hides non-exempt descendants; hiding a child leaves the parent visible;
+- hidden unread/unverified counts and preview presentation exclude hidden
+  sessions;
+- `HiddenSessionStore` persistence across restart, individual/bulk restore,
+  corrupt-file safety, and missing-file seeding from settings;
+- schema v1 settings migration and schema v2 hidden-session round-trip;
+- unread discovery filtering excludes hidden candidates before bulk mark-read.
 
 ## Live adapter smoke test
 
@@ -129,9 +144,10 @@ checks.
 ## Known limitations of the automated suite
 
 - **Packaged-widget UI paths** (first-run rendering inside a running WidBar
-  host, clicking Mark read in the flyout) are verified manually; automated
-  tests cover the underlying services, the exact `session.view` write path,
-  and the presentation model. Probe-based live checks exercise the same Core
+  host, clicking Mark read / Hide / Restore in the flyout and settings) are
+  verified manually and with Mock screenshots; automated tests cover the
+  underlying services, the exact `session.view` write path, hidden-session
+  persistence/filtering, and the presentation model. Probe-based live checks exercise the same Core
   adapter the widget uses.
 - **In-place OpenCode executable update** while the widget is running is not
   hot-swapped: the serialized warm-up detects a changed CLI on the next

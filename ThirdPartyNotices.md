@@ -207,7 +207,7 @@ SOFTWARE
 
 ## .NET runtime and libraries
 
-OpenBar 0.2.1.0 is a self-contained .NET 10.0.16 build (runtime pack
+OpenBar 0.2.2.0 is a self-contained .NET 10.0.16 build (runtime pack
 `Microsoft.NETCore.App.Runtime` 10.0.16, current .NET 10 LTS patch). The
 .NET Windows distribution is **mixed-licensed**, not all MIT:
 
@@ -260,7 +260,7 @@ SOFTWARE.
 | Windows SDK projection | 10.0.19041.57 | Yes — `Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll` | Microsoft Windows SDK License (text carried); distinct C#/WinRT MIT notice carried as `Notices\CsWinRT.LICENSE.txt`. |
 | WebView2 SDK/loader | 1.0.3719.77 | Yes — `Microsoft.Web.WebView2.Core.dll`, `Microsoft.Web.WebView2.Core.Projection.dll` and `WebView2Loader.dll` only (no `.winmd` ships), as a WinUI dependency | BSD 3-Clause; license and notice carried. The WebView2 Runtime is a Windows/system component and is not included. |
 | Windows App SDK AI / ML / Search / Widgets / DWrite; Windows ML; System.Numerics.Tensors | 2.6.4 / 2.4.89 / 9.0.0 | **No** — excluded from the payload | Notices retained for completeness only (`Microsoft.WindowsAppSDK.ML.license.txt`, `Microsoft.Windows.AI.MachineLearning.ThirdPartyNotices.txt`); no binaries shipped. |
-| OpenBar, WidBar.SDK | 0.2.1 / 2.3.0 | Yes | MIT (project `LICENSE.txt` and `ThirdPartyNotices.md`). |
+| OpenBar, WidBar.SDK | 0.2.2 / 2.3.0 | Yes | MIT (project `LICENSE.txt` and `ThirdPartyNotices.md`). |
 
 The trimmed package reduces redistributed Microsoft binaries (no ONNX
 Runtime, DirectML, Windows ML, Search, Widgets, DWrite or Tensors payloads),

@@ -1,3 +1,4 @@
+using OpenBar.Core.Models;
 using OpenBar.Core.Presentation;
 using OpenBar.Core.Settings;
 using Microsoft.UI.Xaml;
@@ -11,25 +12,38 @@ namespace OpenBar.Widget.Views;
 /// Settings for one taskbar instance. WidBar stores the JSON separately for
 /// each copy, so two monitors can use different source/filter/density values.
 ///
-/// Layout: concise grouped sections (General / OpenCode / Advanced) with
-/// short labels instead of explanatory paragraphs. Advanced is collapsed by
-/// default and holds the stale threshold, the Mock-only scenario picker and
-/// diagnostics. The reserved <c>PreferEventStream</c> setting is preserved in
-/// the serialized draft for backward compatibility but has no visible control
-/// while the CLI adapter polls.
+/// Layout: concise grouped sections (General / OpenCode / Hidden sessions /
+/// Advanced) with short labels instead of explanatory paragraphs. Advanced is
+/// collapsed by default and holds the stale threshold, the Mock-only scenario
+/// picker and diagnostics. The reserved <c>PreferEventStream</c> setting is
+/// preserved in the serialized draft for backward compatibility but has no
+/// visible control while the CLI adapter polls.
 /// </summary>
 public sealed class SettingsView : Grid
 {
     private readonly IWidgetSettingsContext _context;
+    private readonly HiddenSessionStore _hiddenStore;
+    private readonly Action? _onHiddenSessionsChanged;
     private OpenBarSettings _draft;
     private DisplayDensity _lastDensity;
     private StackPanel? _cliPathRow;
     private StackPanel? _mockScenarioRow;
+    private StackPanel? _hiddenItems;
+    private TextBlock? _hiddenSummary;
+    private Button? _restoreAllHiddenButton;
+    private bool _hiddenStoreAttached;
 
-    public SettingsView(OpenBarSettings draft, IWidgetSettingsContext context)
+    public SettingsView(
+        OpenBarSettings draft,
+        IWidgetSettingsContext context,
+        HiddenSessionStore? hiddenStore = null,
+        Action? onHiddenSessionsChanged = null)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
+        _hiddenStore = hiddenStore ?? new HiddenSessionStore(null, null, (draft ?? new OpenBarSettings()).HiddenSessions);
+        _onHiddenSessionsChanged = onHiddenSessionsChanged;
         _draft = (draft ?? new OpenBarSettings()).Normalized();
+        _draft.HiddenSessions = _hiddenStore.Snapshot().ToList();
         _lastDensity = _draft.Density;
 
         var panel = new StackPanel
@@ -63,6 +77,8 @@ public sealed class SettingsView : Grid
             _cliPathRow,
         }));
 
+        panel.Children.Add(BuildHiddenSessionsSection());
+
         panel.Children.Add(BuildAdvancedSection());
 
         Children.Add(new ScrollViewer
@@ -74,7 +90,12 @@ public sealed class SettingsView : Grid
 
         UpdateGroupVisibility();
 
-        Loaded += (_, _) => ViewHelpers.ApplyTheme(this);
+        Loaded += (_, _) =>
+        {
+            ViewHelpers.ApplyTheme(this);
+            AttachHiddenStore();
+        };
+        Unloaded += (_, _) => DetachHiddenStore();
         ActualThemeChanged += (_, _) => ViewHelpers.ApplyTheme(this);
     }
 
@@ -103,6 +124,205 @@ public sealed class SettingsView : Grid
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Content = content,
         };
+    }
+
+    private Border BuildHiddenSessionsSection()
+    {
+        var stack = new StackPanel { Spacing = 10 };
+        var header = new Grid { ColumnSpacing = 12 };
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var heading = new StackPanel { Spacing = 4 };
+        heading.Children.Add(ViewHelpers.Text(
+            "Hidden sessions",
+            DesignTokens.SectionHeaderFontSize,
+            semibold: true,
+            brushKey: "TextFillColorSecondaryBrush"));
+        _hiddenSummary = ViewHelpers.Text(string.Empty, 10.5, brushKey: "TextFillColorSecondaryBrush");
+        _hiddenSummary.TextWrapping = TextWrapping.Wrap;
+        heading.Children.Add(_hiddenSummary);
+        header.Children.Add(heading);
+
+        _restoreAllHiddenButton = new Button
+        {
+            Content = "Restore all",
+            FontSize = 11.5,
+            Padding = new Thickness(10, 4, 10, 4),
+            MinHeight = 32,
+            CornerRadius = new CornerRadius(DesignTokens.RadiusSmall),
+            VerticalAlignment = VerticalAlignment.Top,
+        };
+        AutomationProperties.SetAutomationId(_restoreAllHiddenButton, "restore-all-hidden-sessions");
+        AutomationProperties.SetName(_restoreAllHiddenButton, "Restore all hidden sessions");
+        AutomationProperties.SetHelpText(
+            _restoreAllHiddenButton,
+            "Restores every session hidden in OpenBar for this taskbar instance. OpenCode sessions are unchanged.");
+        ToolTipService.SetToolTip(_restoreAllHiddenButton, "Restore every hidden session for this taskbar instance");
+        _restoreAllHiddenButton.Click += (_, _) => RestoreAllHiddenSessions();
+        Grid.SetColumn(_restoreAllHiddenButton, 1);
+        header.Children.Add(_restoreAllHiddenButton);
+
+        stack.Children.Add(header);
+
+        _hiddenItems = new StackPanel { Spacing = 8 };
+        stack.Children.Add(_hiddenItems);
+
+        var card = ViewHelpers.Card(stack, 16);
+        ViewHelpers.UseBrush(card, Border.BackgroundProperty, "CardBackgroundFillColorDefaultBrush");
+        ViewHelpers.UseBrush(card, Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
+        RefreshHiddenSection();
+        return card;
+    }
+
+    private void RefreshHiddenSection()
+    {
+        if (_hiddenItems is null || _hiddenSummary is null || _restoreAllHiddenButton is null)
+        {
+            return;
+        }
+
+        var items = _hiddenStore.Snapshot()
+            .OrderByDescending(item => item.HiddenAt)
+            .ThenBy(item => item.SessionId, StringComparer.Ordinal)
+            .ToList();
+        _hiddenSummary.Text = items.Count switch
+        {
+            0 => "None hidden. Hiding is local to OpenBar; OpenCode sessions are never changed.",
+            1 => "1 session hidden in OpenBar only. OpenCode is never changed.",
+            _ => $"{items.Count} sessions hidden in OpenBar only. OpenCode is never changed.",
+        };
+        _restoreAllHiddenButton.IsEnabled = items.Count > 0;
+        _hiddenItems.Children.Clear();
+
+        if (items.Count == 0)
+        {
+            _hiddenItems.Children.Add(ViewHelpers.Text(
+                "No hidden sessions.",
+                11,
+                brushKey: "TextFillColorSecondaryBrush"));
+            return;
+        }
+
+        foreach (var item in items)
+        {
+            _hiddenItems.Children.Add(BuildHiddenItemRow(item));
+        }
+    }
+
+    private Grid BuildHiddenItemRow(HiddenSession item)
+    {
+        var row = new Grid { ColumnSpacing = 12 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var text = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
+        var title = ViewHelpers.Text(
+            item.DisplayTitle,
+            12,
+            semibold: true,
+            brushKey: "TextFillColorPrimaryBrush",
+            lineHeight: 15);
+        ToolTipService.SetToolTip(title, item.DisplayTitle);
+        text.Children.Add(title);
+
+        var metaParts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(item.ProjectName))
+        {
+            metaParts.Add(item.ProjectName!);
+        }
+
+        metaParts.Add(item.HiddenWhileIdle ? "Hidden while idle" : "Hidden");
+        metaParts.Add("OpenBar only");
+        var meta = ViewHelpers.Text(
+            string.Join(" - ", metaParts),
+            10.5,
+            brushKey: "TextFillColorSecondaryBrush",
+            lineHeight: 13);
+        text.Children.Add(meta);
+        row.Children.Add(text);
+
+        var restore = new Button
+        {
+            Content = "Restore",
+            FontSize = 11,
+            Padding = new Thickness(10, 4, 10, 4),
+            MinHeight = 32,
+            MinWidth = 72,
+            CornerRadius = new CornerRadius(DesignTokens.RadiusSmall),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        AutomationProperties.SetAutomationId(restore, "restore-hidden-" + item.SessionId);
+        AutomationProperties.SetName(restore, $"Restore {item.DisplayTitle}");
+        AutomationProperties.SetHelpText(
+            restore,
+            "Shows this session in the flyout and counters again. The OpenCode session was never changed.");
+        ToolTipService.SetToolTip(restore, "Restore this hidden session");
+        restore.Click += (_, _) => RestoreHiddenSession(item.SessionId);
+        Grid.SetColumn(restore, 1);
+        row.Children.Add(restore);
+
+        AutomationProperties.SetName(
+            row,
+            $"{item.DisplayTitle}, {(item.HiddenWhileIdle ? "hidden while idle" : "hidden")}, OpenBar only");
+        return row;
+    }
+
+    private void RestoreHiddenSession(string sessionId)
+    {
+        if (!_hiddenStore.Remove(sessionId))
+        {
+            return;
+        }
+
+        SyncHiddenDraftAndRefresh();
+        Save();
+        _onHiddenSessionsChanged?.Invoke();
+    }
+
+    private void RestoreAllHiddenSessions()
+    {
+        if (_hiddenStore.Clear() == 0)
+        {
+            return;
+        }
+
+        SyncHiddenDraftAndRefresh();
+        Save();
+        _onHiddenSessionsChanged?.Invoke();
+    }
+
+    private void SyncHiddenDraftAndRefresh()
+    {
+        _draft.HiddenSessions = _hiddenStore.Snapshot().ToList();
+        RefreshHiddenSection();
+    }
+
+    private void AttachHiddenStore()
+    {
+        if (_hiddenStoreAttached)
+        {
+            return;
+        }
+
+        _hiddenStore.Changed += OnHiddenStoreChanged;
+        _hiddenStoreAttached = true;
+    }
+
+    private void DetachHiddenStore()
+    {
+        if (!_hiddenStoreAttached)
+        {
+            return;
+        }
+
+        _hiddenStore.Changed -= OnHiddenStoreChanged;
+        _hiddenStoreAttached = false;
+    }
+
+    private void OnHiddenStoreChanged(object? sender, EventArgs e)
+    {
+        SyncHiddenDraftAndRefresh();
     }
 
     private Border BuildGroupCard(string title, IEnumerable<FrameworkElement> rows)
@@ -354,6 +574,7 @@ public sealed class SettingsView : Grid
     private void Save()
     {
         var previousDensity = _lastDensity;
+        _draft.HiddenSessions = _hiddenStore.Snapshot().ToList();
         _draft = _draft.Normalized();
         _lastDensity = _draft.Density;
         _context.SaveSettings(_draft.ToJson());
@@ -364,4 +585,3 @@ public sealed class SettingsView : Grid
         }
     }
 }
-

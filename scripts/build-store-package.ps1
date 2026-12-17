@@ -67,8 +67,8 @@ if ($Configuration -ne 'Release') { throw 'Store submissions must be built in Re
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$packageVersion = '0.2.1.0'
-$pluginVersion = '0.2.1'
+$packageVersion = '0.2.2.0'
+$pluginVersion = '0.2.2'
 $expectedRuntimeVersion = '10.0.16'
 $expectedTargetFramework = 'net10.0-windows10.0.19041.0'
 $storeIdentityName = 'ekinoks.OpenBar'

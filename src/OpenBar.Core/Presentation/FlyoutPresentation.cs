@@ -32,6 +32,9 @@ public sealed record FlyoutPresentation(
     /// <summary>Sessions that could not be verified this pass (secondary indicator count).</summary>
     public int UnverifiedCount { get; init; }
 
+    /// <summary>Sessions currently hidden locally in OpenBar for this instance.</summary>
+    public int HiddenCount { get; init; }
+
     /// <summary>Single-line diagnostics for automation/help text and legacy callers.</summary>
     public string Footer => DiagnosticsText.Replace("\n", " · ", StringComparison.Ordinal);
 
@@ -105,6 +108,7 @@ public sealed record FlyoutPresentation(
             Banner: banner)
         {
             UnverifiedCount = unverifiedCount,
+            HiddenCount = state.HiddenSessionCount,
         };
     }
 
@@ -205,6 +209,13 @@ public sealed record FlyoutPresentation(
         if (state.UnreadCount > 0)
         {
             lines.Add(state.UnreadCount == 1 ? "1 unread completion" : $"{state.UnreadCount} unread completions");
+        }
+
+        if (state.HiddenSessionCount > 0)
+        {
+            lines.Add(state.HiddenSessionCount == 1
+                ? "1 session hidden in OpenBar"
+                : $"{state.HiddenSessionCount} sessions hidden in OpenBar");
         }
 
         if (state.NotificationsUnverified)

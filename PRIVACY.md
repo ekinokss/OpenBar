@@ -1,6 +1,6 @@
 # OpenBar Privacy Policy
 
-Effective date: December 16, 2026
+Effective date: December 17, 2026
 
 This page explains how OpenBar, a WidBar taskbar widget for checking local
 OpenCode session activity, handles information. OpenBar is an independent
@@ -58,7 +58,8 @@ completions, as read, OpenBar sends the `session.view` watermark for that
 session (identified by its session id and the completion time you saw) to
 your local OpenCode service through your local OpenCode CLI. OpenBar never
 sends prompts, answers permissions or questions, creates or deletes
-sessions, or changes OpenCode configuration.
+sessions, or changes OpenCode configuration. Sessions you hide locally in
+OpenBar are skipped by individual and bulk mark-read actions until restored.
 
 ## Local storage and diagnostics
 
@@ -66,6 +67,17 @@ sessions, or changes OpenCode configuration.
   refresh interval, density, project filter, and similar preferences).
   WidBar, the host app, stores that settings JSON for each copy on your
   device; OpenBar does not send it anywhere.
+- **Hidden sessions.** When you hide a session in OpenBar, the widget stores
+  the session's stable OpenCode session id, title, project name, whether it
+  was hidden while idle, and the hidden timestamp for that taskbar copy. This
+  metadata stays on your device in the instance's local plugin data folder
+  (`hidden-sessions.json`) and as a mirror in that copy's settings JSON, so
+  hidden rows and restore controls survive restarts. It is never transmitted
+  by OpenBar and never changes the OpenCode session. The authoritative
+  per-instance copy is removed when you restore the session, restore all
+  hidden sessions, or when an idle-hidden session reappears automatically; the
+  settings JSON mirror is refreshed on the next saved settings change or
+  restore through the settings dialog.
 - **OpenCode CLI cache.** The local OpenCode CLI child may create its
   content-addressed runtime cache on your device (under your local AppData).
   That cache stays on your device.

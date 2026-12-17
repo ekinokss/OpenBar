@@ -10,6 +10,37 @@ of the package version.
   repository). `0.1.8.1` below is the first source version published here;
   earlier entries summarize the pre-publication release history.
 
+## [0.2.2.0]
+
+- Local **session hiding and restoration**. Each session row has a discreet
+  **Hide** action that appears on pointer hover or keyboard focus, plus a
+  right-click **Hide session** menu item. **Hide idle sessions** hides visible
+  idle rows without outstanding attention. Hidden rows disappear from the
+  flyout and preview immediately without a refresh or reopen.
+- **Hidden sessions** settings section lists hidden sessions (title, project,
+  and why/when hidden) with per-item **Restore** and **Restore all** actions.
+  Hiding is strictly local to OpenBar for the taskbar instance: no OpenCode
+  session is modified, stopped, archived, or deleted.
+- Hidden sessions are excluded from flyout/preview counters, alert priority,
+  and both individual and bulk mark-read actions. Passive monitoring,
+  notification tracking, and transport behavior continue unchanged so restored
+  or auto-reappearing rows show current state.
+- Hidden-while-idle records auto-reappear (and are removed from the store) when
+  the session becomes active or requires confirmed/unverified attention.
+  Hiding a parent never conceals active subagents or outstanding attention
+  requests: exempt descendants remain visible as orphan roots; non-exempt
+  descendants are concealed with the hidden parent.
+- Per-instance hidden state persists immediately in
+  `hidden-sessions.json` under the WidBar instance data directory and is
+  mirrored in settings JSON schema v2 (`HiddenSessions`). Existing schema v1
+  settings load and migrate without losing values (empty hidden list);
+  missing sidecar storage is seeded from the settings mirror.
+- Focused visibility regression tests cover individual/bulk hide,
+  persistence across restart, individual/bulk restore, auto-reappearance,
+  counters, parent/subagent edge cases, mark-read/discovery filtering, and
+  settings migration. Package/plugin versions advance to `0.2.2.0` / `0.2.2`;
+  runtime dependencies, publishing architecture, and identity are unchanged.
+
 ## [0.2.1.0]
 
 - Supported runtime migration: self-contained .NET 10.0.16 LTS (pinned

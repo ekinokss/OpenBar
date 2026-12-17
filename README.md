@@ -20,26 +20,31 @@ OpenCode configuration.
 > release is currently available (a Store release is planned). Build from
 > source and sign the package locally with your own certificate if you
 > want to install it (see [Installation](#installation)). This source
-> snapshot is package version `0.2.1.0` (WidBar plugin version `0.2.1`).
+> snapshot is package version `0.2.2.0` (WidBar plugin version `0.2.2`).
 
 Repository: <https://github.com/ekinokss/OpenBar>
 
 ## Screenshots
 
-All screenshots use deterministic Mock data (no real sessions). They were
-recaptured for the OpenBar rebrand (0.2.0.0) in an isolated test VM after
-in-place upgrade from Agent Pulse 0.1.8.1:
+All screenshots use deterministic Mock data (no real sessions). The 0.2.2.0
+session-visibility captures below were taken in the isolated DevTest-Win11
+guest from the signed sideload candidate with WidBar 1.3.9.0 (light theme,
+Parent + subagent Mock scenario):
 
 | | |
 |---|---|
-| ![Active sessions](docs/screenshots/mock/flyout-active-dark.png) | ![Root with subagents](docs/screenshots/mock/flyout-subagents-dark.png) |
-| ![Question waiting](docs/screenshots/mock/flyout-question-dark.png) | ![Permission waiting (stale feed)](docs/screenshots/mock/flyout-permission-dark.png) |
-| ![Finished sessions](docs/screenshots/mock/flyout-unread-dark.png) | ![Light theme](docs/screenshots/mock/flyout-active-light.png) |
+| ![Hide action on row hover](docs/screenshots/mock/flyout-hide-hover-light.png) | ![Right-click Hide session menu](docs/screenshots/mock/flyout-hide-menu-light.png) |
+| ![After Hide idle sessions](docs/screenshots/mock/flyout-after-hide-light.png) | ![Parent hidden while active subagent remains](docs/screenshots/mock/flyout-parent-hidden-light.png) |
 
-The earlier unverified-only and mixed confirmed+unverified captures are not
-restored: the Mock provider marks all of its attention as verified by
-construction, so those states cannot be synthesized with deterministic Mock
-data. See [docs/DESIGN.md](docs/DESIGN.md) for the design.
+Prepared 1480x1080 Store submission screenshots from the same validation run,
+showing the flyout controls, parent/subagent edge case and the **Hidden
+sessions** settings section (per-item Restore and Restore all), are included
+in the release archive/dossier. Earlier dark-theme Mock state captures
+(attention, permission, completed, and pre-hiding flyouts) remain in
+`docs/screenshots/mock/` for historical reference; the Mock provider marks
+attention as verified by construction, so unverified-only and mixed states
+cannot be synthesized with deterministic Mock data. See
+[docs/DESIGN.md](docs/DESIGN.md) for the design.
 
 ## Features
 
@@ -58,15 +63,58 @@ data. See [docs/DESIGN.md](docs/DESIGN.md) for the design.
   being falsely confirmed.
 - **Parent/subagent hierarchy** — subagents render indented under their root
   session with their own status and timestamps.
-- **Native mark read** — verified, per-session and bulk acknowledgement of
+- **Local session hiding** - hover or keyboard-focus a row for a discreet
+  **Hide** action, or right-click **Hide session**; **Hide idle sessions**
+  hides visible idle rows in bulk. Hidden sessions disappear immediately and
+  are excluded from counters, preview and mark-read, while OpenCode is never
+  modified. Restore individual sessions or **Restore all** in settings.
+- **Native mark read** - verified, per-session and bulk acknowledgement of
   unread successful completions through OpenCode's `session.view` watermark,
   with confirmation, progress, cancellation and partial-coverage reporting.
   Mark read never answers a form or replies to a permission.
-- **Per-instance settings** — each taskbar copy has its own data source,
+- **Per-instance settings** - each taskbar copy has its own data source,
   refresh interval, density, project filter and stale threshold.
 
 Status colors are consistent everywhere: **cyan** = active, **amber** =
 needs you, **green** = finished, **muted** = idle or unknown.
+
+## Session visibility and restoration
+
+Hiding is per taskbar instance and strictly local to OpenBar. It uses stable
+OpenCode session identifiers and never archives, interrupts, deletes, or
+otherwise changes an OpenCode session.
+
+- **Flyout controls:** each root and subagent row has a small **Hide** button
+  that appears on pointer hover or keyboard focus, a right-click **Hide
+  session** menu item, and the bulk **Hide idle sessions** action in the
+  summary strip (visible idle rows without attention only).
+- **Immediate effect:** hiding or restoring updates the flyout and taskbar
+  preview immediately (no refresh or reopen). Hidden sessions are excluded
+  from every counter (active, needs you, finished, idle, unread, unverified),
+  alert priority, and mark-read discovery/actions.
+- **Auto-reappearance:** a session hidden while idle (including through
+  **Hide idle sessions**) reappears automatically, and its hidden record is
+  removed, once it becomes active or requires confirmed or unverified
+  attention. Records hidden while running, waiting, finished, or failed stay
+  hidden until restored.
+- **Parent/subagent edge cases:** hiding a parent hides that row and its
+  non-exempt descendants, but active subagents and subagents with outstanding
+  attention requests stay visible as orphan roots. No hidden ancestor is
+  rendered as a context row.
+- **Persistence:** hidden records are stored immediately for the instance in
+  `hidden-sessions.json` under WidBar's per-instance plugin data directory and
+  mirrored in settings JSON schema v2 (`HiddenSessions`). Existing schema v1
+  settings migrate without losing any values. If the sidecar file is missing,
+  it is seeded from the settings mirror; the mirror is refreshed on the next
+  saved settings change or restore, and the sidecar is authoritative when
+  present (a corrupt sidecar is not reseeded from a stale mirror).
+- **Settings restore:** the **Hidden sessions** section lists each hidden
+  item with per-item **Restore** and **Restore all** buttons. Restoring only
+  changes local OpenBar visibility and persists immediately.
+- **Monitoring continues:** polling, notification tracking, and transport are
+  unchanged for hidden sessions; restoring or auto-reappearing shows current
+  state. Hidden rows are simply filtered from presentation, counters, and
+  mark-read actions.
 
 ## How attention monitoring works
 
@@ -186,8 +234,9 @@ Settings are stored per taskbar instance by WidBar:
 | Show idle sessions | On | Idle sessions below current activity |
 | Display density | Compact | Compact = one preview line; Comfortable adds detail |
 | Project filter | _(all)_ | Substring match on project name/path |
-| Stale threshold | 90 s (30–900) | Advanced: feed marked stale after this long without a successful refresh |
+| Stale threshold | 90 s (30-900) | Advanced: feed marked stale after this long without a successful refresh |
 | Mock scenario | Parent + subagent | Advanced, Mock source only |
+| Hidden sessions | _(none)_ | Local per-instance list; managed from flyout Hide/Hide idle sessions and Settings Hidden sessions restore actions |
 
 ## Privacy, security and performance
 
@@ -199,7 +248,13 @@ Settings are stored per taskbar instance by WidBar:
 - `GET` requests only, plus the single authorized `session.view` write used
   by mark read after re-verification. No prompts sent, no permissions
   answered, no questions replied to, no sessions created, interrupted,
-  archived or deleted.
+  archived or deleted. Hiding is local OpenBar presentation state only; hidden
+  sessions are skipped by individual and bulk mark-read actions.
+- Hidden-session metadata (stable session id, title, project name, hidden
+  reason/timestamp) stays on-device in the authoritative instance
+  `hidden-sessions.json` sidecar and the settings JSON mirror (updated on the
+  next saved settings change or restore); it is never transmitted. The
+  sidecar entry is removed on restore, restore all, or auto-reappearance.
 - No autostart task, Windows service, scheduled task or shell extension is
   created by the package. The package declares only `runFullTrust`.
 - Polling defaults to 30 seconds, pauses when no surface is visible, and

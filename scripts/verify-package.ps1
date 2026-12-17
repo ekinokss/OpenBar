@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$ExpectedPackageVersion = '0.2.1.0',
-    [string]$ExpectedPluginVersion = '0.2.1'
+    [string]$ExpectedPackageVersion = '0.2.2.0',
+    [string]$ExpectedPluginVersion = '0.2.2'
 )
 
 $ErrorActionPreference = 'Stop'

@@ -315,6 +315,7 @@ public static class OpenCodeSnapshotMapper
             AttentionChecked = attention.Checked,
             AttentionFailedSessions = attention.FailedSessions,
             AttentionSkipped = attention.Skipped,
+            AttentionSkippedSessionIds = attention.SkippedSessionIds,
             AttentionPending = attention.UsesStructuredVerification
                 ? attention.VerifiedPendingSessionIds.Count
                 : pending.Count,
@@ -330,6 +331,7 @@ public static class OpenCodeSnapshotMapper
             FormOnlyUnverifiedSessionIds = attention.UnverifiedFormOnlySessionIds,
             AttentionFailedSessionIds = attention.FailedSessionIds,
             ExpiredAttention = attention.ExpiredSessionIds.Count,
+            ExpiredAttentionSessionIds = attention.ExpiredSessionIds,
             ServiceVersion = context.ServiceVersion,
         };
 

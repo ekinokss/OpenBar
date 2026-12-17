@@ -10,7 +10,7 @@
   <Identity
     Name="Ekin.AgentPulse.Widget"
     Publisher="CN=AgentPulse Development"
-    Version="0.2.1.0" />
+    Version="0.2.2.0" />
 
   <Properties>
     <DisplayName>OpenBar</DisplayName>

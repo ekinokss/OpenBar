@@ -116,6 +116,23 @@ bounds.
 - Individual **Mark read** is always visible on eligible unread rows
   (never hover-revealed), 11pt, with title-bearing automation name
   (`Mark {title} read`) and help text stating it only updates viewed state.
+- **Hide** is a discreet per-row text button (10.5pt, transparent, 24px high)
+  with `Opacity=0` until pointer hover or keyboard focus; it stays in tab
+  order, has AutomationId `hide-session-{id}` and name `Hide {title}`. Each
+  row also has a right-click `ContextFlyout` with **Hide session** (available
+  to keyboard via the context-menu key). Rows are not removed until the store
+  updates and the state rebuilds synchronously.
+- **Hide idle sessions** sits beside **Mark all read** in the persistent bulk
+  row, 11pt with 40px minimum height, AutomationId
+  `hide-idle-sessions`; disabled when no visible idle non-attention rows exist
+  or while a read operation runs.
+- **Hidden sessions** settings card lists each hidden item (title, project,
+  reason, "OpenBar only") with a **Restore** button (AutomationId
+  `restore-hidden-{id}`) and a header **Restore all** button
+  (`restore-all-hidden-sessions`). Empty state says no hidden sessions.
+- Hidden rows are excluded from the summary strip, list counts and mark-read;
+  the flyout empty state explains when all sessions are hidden, and the
+  diagnostics text includes the hidden count.
 - **Mark all read** sits in the unread review header with semibold styling;
   confirmation dialog is safe-default (Cancel), wraps all safety text, and
   preserves progress/cancellation/partial-coverage reporting verbatim.
@@ -127,12 +144,27 @@ bounds.
 
 ## Settings
 
-Grouped sections (General / OpenCode / Advanced-expander) with short labels
-and one-line hints; hints double as control help text. Mock scenario is
-visible only for the Mock source; CLI path only for OpenCode CLI. The
-unimplemented event-preference control is removed while the serialized
-`PreferEventStream` property is preserved for compatibility. Save-on-change
-lifecycle, defaults and schema are unchanged.
+Grouped sections (General / OpenCode / Hidden sessions / Advanced-expander)
+with short labels and one-line hints; hints double as control help text. Mock
+scenario is visible only for the Mock source; CLI path only for OpenCode CLI.
+The unimplemented event-preference control is removed while the serialized
+`PreferEventStream` property is preserved for compatibility. Hidden sessions
+restores persist immediately (sidecar + settings mirror) while other controls
+keep the existing save-on-change lifecycle; schema v2 migrates v1 defaults
+without changing existing values.
+
+## Session visibility semantics
+
+Hiding is local to one taskbar instance and never changes OpenCode. Hidden
+records use stable session ids. Hidden sessions are excluded from all
+counters, list rows, preview counts, alert priority and mark-read; polling,
+tracking and transport continue unchanged. Hidden-while-idle records
+auto-reappear when the session becomes active or requires confirmed or
+unverified attention. Hiding a parent conceals its non-exempt descendants but
+keeps active subagents and outstanding attention requests visible as orphan
+roots (hidden ancestors are not shown). Hiding a child leaves its parent
+visible. Restoring from Settings makes the row reappear across flyout and
+preview immediately.
 
 ## Preview
 
